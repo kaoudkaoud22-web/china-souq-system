@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f242d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CHINA SOUQ">
+    <title>CHINA SOUQ | نظام إدارة المخازن والمبيعات والتواصل اللحظي</title>
+    
+    <!-- خط القاهرة الاحترافي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة الأيقونات Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        },
+                        souq: {
+                            logo: '#1f242d',
+                            bg: '#0d1015',
+                            card: '#161a22',
+                            input: '#0b0e13',
+                            border: '#262c38'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0d1015; }
+        ::-webkit-scrollbar-thumb { background: #262c38; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ef4444; }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.85); }
+            50% { border-color: rgba(239, 68, 68, 0.25); }
+        }
+        .urgent-pulse { animation: pulse-border 2s infinite; }
+    </style>
+</head>
+<body class="bg-souq-bg text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="bg-souq-card border-b border-souq-border sticky top-0 z-30 shadow-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-2.5 gap-3">
+                
+                <!-- لوجو CHINA SOUQ المخصص (خلفية رمادي غامق وأول حرف من كل كلمة أحمر) -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#1f242d] border border-zinc-700/80 px-3.5 py-2 rounded-xl flex items-center gap-2.5 shadow-lg">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500/15 border border-brand-500/40 flex items-center justify-center text-brand-500 shrink-0">
+                            <i class="ph-bold ph-warehouse text-xl"></i>
+                        </div>
+                        <div class="leading-none">
+                            <div dir="ltr" class="text-lg sm:text-xl font-black tracking-wider flex items-center select-none">
+                                <span class="text-[#ef4444]">C</span><span class="text-white">HINA</span>
+                                <span class="w-1.5"></span>
+                                <span class="text-[#ef4444]">S</span><span class="text-white">OUQ</span>
+                            </div>
+                            <span class="text-[10px] text-zinc-400 font-bold block mt-0.5">إدارة المخازن والمبيعات</span>
+                        </div>
+                    </div>
+
+                    <!-- مؤشر الاتصال الأونلاين المباشر -->
+                    <div id="connection-badge" class="hidden sm:flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-full text-[11px] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>متصل أونلاين</span>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم والإدارة والتثبيت -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- بطاقة الموظف الحالي + زر التبديل -->
+                    <button onclick="openIdentityModal()" id="current-user-btn" class="flex items-center gap-2 bg-souq-input hover:bg-zinc-800 border border-souq-border px-3 py-2 rounded-xl text-xs transition-all">
+                        <i class="ph-bold ph-user-circle text-brand-500 text-lg"></i>
+                        <div class="text-right">
+                            <div id="header-user-name" class="font-bold text-white leading-tight">جاري التحميل...</div>
+                            <div id="header-user-role" class="text-[10px] text-zinc-400">اضغط لتحديد الجهاز</div>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-zinc-500 mr-1"></i>
+                    </button>
+
+                    <!-- زر إدارة الفروع والمخازن والموظفين -->
+                    <button onclick="openManagementModal()" class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600/70 px-3 py-2 rounded-xl text-xs font-bold transition-all">
+                        <i class="ph-bold ph-sliders-horizontal text-brand-500 text-base"></i>
+                        <span class="hidden md:inline">إدارة الفروع والمخازن والبياعين</span>
+                        <span class="md:hidden">الإدارة</span>
+                    </button>
+
+                    <!-- زر تثبيت التطبيق ونسخ الرابط للأجهزة -->
+                    <button onclick="openInstallModal()" class="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-emerald-500/30 px-3 py-2 rounded-xl text-xs font-bold transition-all">
+                        <i class="ph-bold ph-download-simple text-base"></i>
+                        <span class="hidden sm:inline">تثبيت وربط الأجهزة</span>
+                    </button>
+
+                    <!-- زر إنشاء أمر تحضير جديد -->
+                    <button id="header-new-order-btn" onclick="openNewOrderModal()" class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-lg shadow-brand-600/20 transition-all active:scale-95">
+                        <i class="ph-bold ph-plus-circle text-base"></i>
+                        <span>أمر تحضير جديد</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- لوحة الإحصائيات السريعة (KPIs) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div onclick="setFilter('all')" class="cursor-pointer bg-souq-card hover:border-zinc-500 border border-souq-border rounded-2xl p-4 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-400">إجمالي أوامر التحضير</span>
+                    <div class="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300">
+                        <i class="ph-bold ph-clipboard-text text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span id="stat-total" class="text-2xl font-black text-white">0</span>
+                    <span class="text-[11px] text-zinc-500">الكل</span>
+                </div>
+            </div>
+
+            <div onclick="setFilter('pending_prep')" class="cursor-pointer bg-souq-card hover:border-amber-500/50 border border-souq-border rounded-2xl p-4 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-400">بالمخزن (انتظار / تحضير)</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                        <i class="ph-bold ph-hourglass-medium text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span id="stat-preparing" class="text-2xl font-black text-amber-400">0</span>
+                    <span class="text-[11px] text-amber-400/80">تحت التجهيز</span>
+                </div>
+            </div>
+
+            <div onclick="setFilter('shipped')" class="cursor-pointer bg-souq-card hover:border-blue-500/50 border border-souq-border rounded-2xl p-4 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-400">تم الإرسال (في الطريق)</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+                        <i class="ph-bold ph-truck text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span id="stat-shipped" class="text-2xl font-black text-blue-400">0</span>
+                    <span class="text-[11px] text-blue-400/80">بانتظار الاستلام</span>
+                </div>
+            </div>
+
+            <div onclick="setFilter('received')" class="cursor-pointer bg-souq-card hover:border-emerald-500/50 border border-souq-border rounded-2xl p-4 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-zinc-400">تم الاستلام والمطابقة</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                        <i class="ph-bold ph-check-circle text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2 flex items-baseline justify-between">
+                    <span id="stat-received" class="text-2xl font-black text-emerald-400">0</span>
+                    <span class="text-[11px] text-emerald-400/80">مكتملة</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط البحث والفلترة حسب المخزن والحالة -->
+        <section class="bg-souq-card border border-souq-border rounded-2xl p-3.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="filter-tabs">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all">الكل</button>
+                <button onclick="setFilter('requested')" data-filter="requested" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all">1. أمر تحضير</button>
+                <button onclick="setFilter('preparing')" data-filter="preparing" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all">2. جاري التحضير</button>
+                <button onclick="setFilter('shipped')" data-filter="shipped" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all">3. تم الإرسال</button>
+                <button onclick="setFilter('received')" data-filter="received" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all">4. تم الاستلام</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <!-- فلتر المخزن -->
+                <select id="warehouse-filter" onchange="renderOrders()" class="bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none">
+                    <option value="all">جميع المخازن</option>
+                </select>
+
+                <!-- مربع البحث -->
+                <div class="relative w-full sm:w-64">
+                    <i class="ph ph-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 text-base"></i>
+                    <input type="text" id="search-input" oninput="renderOrders()" placeholder="بحث برقم الفاتورة، البياع، الصنف..." class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl pr-9 pl-3 py-2 text-xs text-white placeholder-zinc-500 outline-none">
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الرئيسي: قائمة الأوامر + نافذة التفاصيل والشات المباشر -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- قائمة أوامر التحضير -->
+            <div class="lg:col-span-5 space-y-3" id="orders-list-container">
+                <div class="bg-souq-card border border-souq-border rounded-2xl p-8 text-center text-zinc-400 text-xs">
+                    جاري مزامنة أوامر التحضير أونلاين...
+                </div>
+            </div>
+
+            <!-- تفاصيل الأمر والشات المباشر -->
+            <div id="workspace-panel" class="lg:col-span-7 bg-souq-card border border-souq-border rounded-2xl overflow-hidden shadow-2xl sticky top-20">
+                <div class="p-12 text-center flex flex-col items-center justify-center min-h-[480px]">
+                    <div class="w-16 h-16 rounded-2xl bg-souq-input border border-souq-border flex items-center justify-center text-brand-500 mb-4">
+                        <i class="ph-bold ph-chats-circle text-3xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">اختر أمر تحضير لبدء المتابعة والشات المباشر</h3>
+                    <p class="text-xs text-zinc-400 mt-1 max-w-md">اضغط على أي طلب من القائمة لمتابعة التحضير، تأكيد الإرسال أو الاستلام، والتواصل اللحظي مع الطرف الآخر.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- 1. نافذة تحديد هوية الجهاز والموظف (Identity Modal) -->
+    <!-- ========================================================================= -->
+    <div id="identity-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-[#1f242d] px-5 py-4 border-b border-souq-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div dir="ltr" class="text-base font-black tracking-wider">
+                        <span class="text-[#ef4444]">C</span><span class="text-white">HINA</span>
+                        <span class="text-[#ef4444]">S</span><span class="text-white">OUQ</span>
+                    </div>
+                    <span class="text-xs text-zinc-400">| تسجيل دخول الجهاز</span>
+                </div>
+                <button id="close-identity-btn" onclick="closeIdentityModal()" class="text-zinc-400 hover:text-white hidden"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-zinc-300 leading-relaxed">اختر اسمك من قائمة الموظفين لربط هذا الجهاز بصلاحياتك في التواصل المباشر بين البياعين والمخزن:</p>
+                
+                <div>
+                    <label class="block text-xs font-bold text-zinc-400 mb-1.5">اختر الموظف / الجهاز *</label>
+                    <select id="identity-staff-select" class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <!-- يتم تعبئته تلقائياً من قاعدة البيانات -->
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-souq-border gap-2">
+                    <button type="button" onclick="closeIdentityModal(); openManagementModal('staff');" class="text-xs text-brand-400 hover:underline font-bold flex items-center gap-1">
+                        <i class="ph-bold ph-user-plus"></i> إضافة موظف جديد
+                    </button>
+                    <button type="button" onclick="confirmDeviceIdentity()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-lg">
+                        دخول وبدء العمل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 2. نافذة إدارة الفروع والمخازن وأسماء البياعين (CRUD Management Modal) -->
+    <!-- ========================================================================= -->
+    <div id="management-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-8">
+            <div class="bg-[#1f242d] px-6 py-4 border-b border-souq-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph-bold ph-sliders-horizontal text-brand-500 text-xl"></i>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-white">إدارة الفروع والمخازن وأسماء البياعين والموظفين</h3>
+                        <p class="text-[11px] text-zinc-400">أي إضافة أو تعديل هنا يظهر فوراً على جميع الأجهزة المتصلة أونلاين</p>
+                    </div>
+                </div>
+                <button onclick="closeManagementModal()" class="text-zinc-400 hover:text-white p-1"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+
+            <!-- تبويبات الإدارة -->
+            <div class="flex border-b border-souq-border bg-souq-input px-4 pt-3 gap-2">
+                <button onclick="switchMgmtTab('staff')" id="mgmt-tab-staff" class="mgmt-tab px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition-all">البياعين وأمناء المخازن</button>
+                <button onclick="switchMgmtTab('branches')" id="mgmt-tab-branches" class="mgmt-tab px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition-all">الفروع</button>
+                <button onclick="switchMgmtTab('warehouses')" id="mgmt-tab-warehouses" class="mgmt-tab px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 transition-all">المخازن</button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                <!-- قسم إدارة الموظفين (البياعين وأمناء المخازن) -->
+                <div id="mgmt-section-staff" class="space-y-4">
+                    <form onsubmit="saveStaffMember(event)" class="bg-souq-input border border-souq-border rounded-xl p-4 space-y-3">
+                        <input type="hidden" id="edit-staff-id">
+                        <div class="text-xs font-bold text-brand-400" id="staff-form-title">إضافة بياع أو أمين مخزن جديد</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="staff-name-input" required placeholder="الاسم (مثال: محمد صلاح)" class="bg-souq-card border border-souq-border focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <select id="staff-role-input" class="bg-souq-card border border-souq-border focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <option value="sales">بياع (مبيعات)</option>
+                                <option value="warehouse">أمين مخزن (تحضير وصرف)</option>
+                                <option value="admin">إدارة / مشرف عام</option>
+                            </select>
+                            <select id="staff-location-input" class="bg-souq-card border border-souq-border focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <!-- الفروع والمخازن -->
+                            </select>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" id="cancel-edit-staff" onclick="resetStaffForm()" class="hidden px-3 py-1.5 rounded-lg text-xs text-zinc-400 bg-zinc-800">إلغاء التعديل</button>
+                            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                                <i class="ph-bold ph-floppy-disk"></i> <span id="staff-submit-label">حفظ وإضافة</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- جدول الموظفين -->
+                    <div class="border border-souq-border rounded-xl overflow-hidden">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-souq-input text-zinc-400 border-b border-souq-border">
+                                <tr>
+                                    <th class="py-2.5 px-3">الاسم</th>
+                                    <th class="py-2.5 px-3">الصفة</th>
+                                    <th class="py-2.5 px-3">الفرع / المخزن التابع</th>
+                                    <th class="py-2.5 px-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mgmt-staff-list" class="divide-y divide-souq-border"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- قسم إدارة الفروع -->
+                <div id="mgmt-section-branches" class="hidden space-y-4">
+                    <form onsubmit="saveBranch(event)" class="bg-souq-input border border-souq-border rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+                        <input type="hidden" id="edit-branch-id">
+                        <input type="text" id="branch-name-input" required placeholder="اسم الفرع الجديد (مثال: فرع مدينة نصر)" class="flex-1 bg-souq-card border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        <div class="flex gap-2">
+                            <button type="button" id="cancel-edit-branch" onclick="resetBranchForm()" class="hidden px-3 py-2 rounded-xl text-xs text-zinc-400 bg-zinc-800">إلغاء</button>
+                            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">
+                                <span id="branch-submit-label">إضافة فرع</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="mgmt-branches-list" class="space-y-2"></div>
+                </div>
+
+                <!-- قسم إدارة المخازن -->
+                <div id="mgmt-section-warehouses" class="hidden space-y-4">
+                    <form onsubmit="saveWarehouse(event)" class="bg-souq-input border border-souq-border rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+                        <input type="hidden" id="edit-warehouse-id">
+                        <input type="text" id="warehouse-name-input" required placeholder="اسم المخزن الجديد (مثال: مخزن العبور الرئيسي)" class="flex-1 bg-souq-card border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        <div class="flex gap-2">
+                            <button type="button" id="cancel-edit-warehouse" onclick="resetWarehouseForm()" class="hidden px-3 py-2 rounded-xl text-xs text-zinc-400 bg-zinc-800">إلغاء</button>
+                            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">
+                                <span id="warehouse-submit-label">إضافة مخزن</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="mgmt-warehouses-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 3. نافذة تثبيت التطبيق ونسخ رابط التشغيل المباشر (Install & Share Modal) -->
+    <!-- ========================================================================= -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="bg-[#1f242d] px-5 py-4 border-b border-souq-border flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-devices text-emerald-400 text-lg"></i>
+                    تشغيل وتثبيت سيستم CHINA SOUQ على الأجهزة
+                </h3>
+                <button onclick="closeInstallModal()" class="text-zinc-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-emerald-300 leading-relaxed">
+                    <strong>النظام متصل أونلاين بالكامل:</strong> أي جهاز يفتح هذا الرابط سيتصل فوراً بنفس قاعدة البيانات، وأي رسالة أو أمر تحضير سيظهر لحظياً عند البياعين والمخزن.
+                </div>
+
+                <!-- زر التثبيت المباشر على الجهاز الحالي -->
+                <div class="bg-souq-input border border-souq-border rounded-xl p-4 space-y-2.5">
+                    <div class="font-bold text-white text-sm">1. تنزيل أيقونة البرنامج على هذا الجهاز مباشرة:</div>
+                    <p class="text-zinc-400">اضغط الزر بالأسفل لتثبيت السيستم كتطبيق مستقل على سطح المكتب (كمبيوتر المخزن) أو الشاشة الرئيسية (موبايل البياع):</p>
+                    <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="w-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg">
+                        <i class="ph-bold ph-download-simple text-base"></i>
+                        <span>تثبيت تطبيق CHINA SOUQ الآن</span>
+                    </button>
+                    <p id="pwa-manual-hint" class="text-[11px] text-zinc-400 pt-1">
+                        • <strong>على الكمبيوتر (Chrome / Edge):</strong> اضغط على أيقونة التثبيت <i class="ph-bold ph-monitor-arrow-up"></i> في شريط العنوان بالأعلى.<br>
+                        • <strong>على الموبايل (Android / iPhone):</strong> اضغط على قائمة المتصفح (مشاركة / النقاط الثلاث) ثم اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong>.
+                    </p>
+                </div>
+
+                <!-- نسخ الرابط المباشر لإرساله لباقي الأجهزة -->
+                <div class="bg-souq-input border border-souq-border rounded-xl p-4 space-y-2">
+                    <div class="font-bold text-white text-sm">2. رابط التشغيل المباشر لباقي الأجهزة (واتساب / تليجرام):</div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="share-url-input" readonly class="flex-1 bg-souq-card border border-souq-border rounded-xl px-3 py-2 text-zinc-300 font-mono text-[11px] outline-none" dir="ltr">
+                        <button onclick="copySystemLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold whitespace-nowrap flex items-center gap-1.5">
+                            <i class="ph-bold ph-copy"></i> نسخ الرابط
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 4. نافذة إنشاء أمر تحضير بضاعة جديد (New Order Modal) -->
+    <!-- ========================================================================= -->
+    <div id="new-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
+            <div class="bg-[#1f242d] px-6 py-4 border-b border-souq-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
+                        <i class="ph-bold ph-file-plus text-lg"></i>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">عمل أمر تحضير بضاعة للاستلام</h3>
+                </div>
+                <button onclick="closeNewOrderModal()" class="text-zinc-400 hover:text-white"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+
+            <form id="new-order-form" onsubmit="handleCreateOrder(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1.5">رقم الفاتورة / إذن الصرف *</label>
+                        <input type="text" id="form-invoice" required class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1.5">المخزن المطلوب التحضير منه *</label>
+                        <select id="form-warehouse" required class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1.5">الفرع الطالب للبضاعة *</label>
+                        <select id="form-branch" required class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1.5">اسم البياع المسؤول *</label>
+                        <select id="form-salesperson" required class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-300 mb-1.5">درجة الاستعجال *</label>
+                        <select id="form-priority" class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                            <option value="normal">عادي (تحضير حسب الدور)</option>
+                            <option value="urgent">مستعجل جداً (العميل منتظر)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- قائمة الأصناف -->
+                <div class="bg-souq-input border border-souq-border rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-brand-400 flex items-center gap-1.5">
+                            <i class="ph-bold ph-list-bullets"></i> الأصناف المطلوبة للتحضير
+                        </label>
+                        <button type="button" onclick="addItemRow()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-2.5 py-1 rounded-lg border border-zinc-600 flex items-center gap-1">
+                            <i class="ph-bold ph-plus"></i> إضافة صنف
+                        </button>
+                    </div>
+                    <div id="items-container" class="space-y-2">
+                        <div class="grid grid-cols-12 gap-2 item-row">
+                            <input type="text" placeholder="اسم الصنف أو الكود" required class="col-span-7 bg-souq-card border border-souq-border rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-brand-500 item-name">
+                            <input type="number" min="1" value="1" required class="col-span-3 bg-souq-card border border-souq-border rounded-lg px-3 py-2 text-xs text-white text-center outline-none focus:border-brand-500 item-qty">
+                            <select class="col-span-2 bg-souq-card border border-souq-border rounded-lg px-1.5 py-2 text-xs text-zinc-300 outline-none item-unit">
+                                <option value="قطعة">قطعة</option>
+                                <option value="كرتونة">كرتونة</option>
+                                <option value="طقم">طقم</option>
+                                <option value="دستة">دستة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1.5">ملاحظات للمخزن (اختياري)</label>
+                    <input type="text" id="form-notes" placeholder="مثال: يرجى مراجعة التغليف وإرسالها مع أول سيارة..." class="w-full bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-souq-border">
+                    <button type="button" onclick="closeNewOrderModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 bg-zinc-800">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-lg flex items-center gap-2">
+                        <i class="ph-bold ph-paper-plane-tilt text-base"></i>
+                        <span>إرسال أمر التحضير للمخزن</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 5. نافذة إرسال البضاعة من المخزن (Ship Modal) -->
+    <!-- ========================================================================= -->
+    <div id="ship-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-[#1f242d] px-5 py-4 border-b border-souq-border flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-truck text-blue-400 text-lg"></i>
+                    تأكيد إرسال البضاعة من المخزن
+                </h3>
+                <button onclick="closeShipModal()" class="text-zinc-400 hover:text-white"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <form onsubmit="confirmShipOrder(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1.5">اسم السائق / المندوب المستلم للبضاعة *</label>
+                    <input type="text" id="ship-driver" required placeholder="مثال: كابتن محمود - سيارة نقل 412" class="w-full bg-souq-input border border-souq-border focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1.5">عدد الطرود / الكراتين *</label>
+                    <input type="text" id="ship-packages" required value="2 كرتونة مغلقة" class="w-full bg-souq-input border border-souq-border focus:border-blue-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeShipModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 bg-zinc-800">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700">تأكيد الإرسال الآن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 6. نافذة استلام البضاعة ومطابقتها (Receive Modal) -->
+    <!-- ========================================================================= -->
+    <div id="receive-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-souq-card border border-souq-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="bg-[#1f242d] px-5 py-4 border-b border-souq-border flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="ph-bold ph-check-circle text-emerald-400 text-lg"></i>
+                    تأكيد استلام البضاعة ومطابقة الكميات
+                </h3>
+                <button onclick="closeReceiveModal()" class="text-zinc-400 hover:text-white"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <form onsubmit="confirmReceiveOrder(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1.5">حالة المطابقة عند الاستلام *</label>
+                    <select id="receive-condition" class="w-full bg-souq-input border border-souq-border focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="مطابقة 100% وسليمة بالكامل">مطابقة 100% وسليمة بالكامل</option>
+                        <option value="تم الاستلام مع وجود ملاحظة / عجز">تم الاستلام مع وجود ملاحظة / عجز</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-300 mb-1.5">ملاحظات المستلم *</label>
+                    <input type="text" id="receive-notes" required value="تم الاستلام والعد الفعلي" class="w-full bg-souq-input border border-souq-border focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeReceiveModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 bg-zinc-800">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700">تأكيد الاستلام وإغلاق الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار عائم (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-[#1f242d] border border-brand-500 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-bold">
+        <i class="ph-bold ph-bell-ringing text-brand-500 text-lg"></i>
+        <span id="toast-msg">تم التحديث</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- منطق التطبيق والمزامنة السحابية الفورية (Firebase Firestore + PWA) -->
+    <!-- ========================================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // إعدادات Firebase من البيئة
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'china-souq-erp';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // حالة التطبيق الحية
+        let state = {
+            orders: [],
+            branches: [],
+            warehouses: [],
+            staff: [],
+            selectedOrderId: null,
+            currentFilter: 'all',
+            deviceProfile: JSON.parse(localStorage.getItem('china_souq_device_profile') || 'null')
+        };
+
+        // توليد أيقونة وملف Manifest للتثبيت المباشر على الأجهزة (PWA)
+        function setupPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1f242d"/><text x="50%" y="46%" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="92"><tspan fill="#ef4444">C</tspan><tspan fill="#ffffff">HINA</tspan></text><text x="50%" y="68%" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="92"><tspan fill="#ef4444">S</tspan><tspan fill="#ffffff">OUQ</tspan></text></svg>`;
+            const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+            const manifest = {
+                name: "CHINA SOUQ - نظام المخازن والمبيعات",
+                short_name: "CHINA SOUQ",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#0d1015",
+                theme_color: "#1f242d",
+                icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(link);
+        }
+
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        window.triggerPwaInstall = async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') showToast('تم تثبيت تطبيق CHINA SOUQ على جهازك!');
+                deferredInstallPrompt = null;
+            } else {
+                showToast('استخدم زر التثبيت في المتصفح بالأعلى لإضافة الأيقونة للجهاز');
+            }
+        };
+
+        // صوت تنبيه خفيف عند وصول رسالة أو طلب جديد
+        function playNotificationSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        // تهيئة البيانات الافتراضية عند التشغيل لأول مرة
+        async function seedInitialDataIfEmpty() {
+            if (!db || !currentUser) return;
+            const defaultBranches = [
+                { id: 'br-1', name: 'فرع المقطم - شارع 9' },
+                { id: 'br-2', name: 'فرع صقر قريش - المعادي' },
+                { id: 'br-3', name: 'فرع الواحة - مدينة نصر' },
+                { id: 'br-4', name: 'مبيعات الأونلاين والجملة' }
+            ];
+            const defaultWarehouses = [
+                { id: 'wh-1', name: 'المخزن الرئيسي - المقطم' },
+                { id: 'wh-2', name: 'مخزن الجملة - صقر قريش' },
+                { id: 'wh-3', name: 'مخزن التجهيز السريع' }
+            ];
+            const defaultStaff = [
+                { id: 'st-1', name: 'أحمد محمود', role: 'sales', location: 'فرع المقطم - شارع 9' },
+                { id: 'st-2', name: 'سارة علي', role: 'sales', location: 'فرع صقر قريش - المعادي' },
+                { id: 'st-3', name: 'مصطفى كامل', role: 'warehouse', location: 'المخزن الرئيسي - المقطم' },
+                { id: 'st-4', name: 'إبراهيم حسن', role: 'warehouse', location: 'مخزن الجملة - صقر قريش' },
+                { id: 'st-5', name: 'مدير العمليات', role: 'admin', location: 'الإدارة العامة' }
+            ];
+
+            for (const b of defaultBranches) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'branches', b.id), b);
+            }
+            for (const w of defaultWarehouses) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'warehouses', w.id), w);
+            }
+            for (const s of defaultStaff) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'staff', s.id), s);
+            }
+
+            // أمر تحضير تجريبي أولي
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', 'ORD-1001'), {
+                invoiceNo: 'CS-2026-101',
+                warehouse: 'المخزن الرئيسي - المقطم',
+                branch: 'فرع المقطم - شارع 9',
+                salesperson: 'أحمد محمود',
+                priority: 'urgent',
+                status: 'preparing',
+                createdAt: Date.now(),
+                timeLabel: '10:30 ص',
+                shelfLocation: 'ممر B - رف 4',
+                driverInfo: '',
+                receiveInfo: '',
+                items: [
+                    { name: 'كشاف LED أمامي 120 وات', qty: 6, unit: 'قطعة' },
+                    { name: 'طقم أدوات صيانة كامل 48 قطعة', qty: 2, unit: 'كرتونة' }
+                ],
+                messages: [
+                    { type: 'system', text: 'قام البياع (أحمد محمود) بعمل أمر تحضير بضاعة للاستلام [مستعجل]', time: '10:30 ص' },
+                    { type: 'sales', sender: 'أحمد محمود (بياع)', text: 'صباح الخير، العميل منتظر بالفرع يرجى سرعة التحضير.', time: '10:31 ص' },
+                    { type: 'warehouse', sender: 'مصطفى كامل (أمين مخزن)', text: 'جاري التجهيز والتغليف حالاً من ممر B.', time: '10:32 ص' }
+                ]
+            });
+        }
+
+        // بدء الاتصال بـ Firebase ومزامنة البيانات لحظياً
+        async function initRealtimeSystem() {
+            setupPWA();
+            document.getElementById('share-url-input').value = window.location.href;
+
+            if (!firebaseConfig) {
+                showToast('تعذر الاتصال بالسحابة');
+                return;
+            }
+
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // المصادقة أولاً حسب القواعد
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+            currentUser = auth.currentUser;
+
+            let initialCheckDone = false;
+
+            // 1. الاستماع اللحظي للفروع
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'branches'), (snap) => {
+                state.branches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                syncDropdownsAndManagementUI();
+            }, (err) => console.error(err));
+
+            // 2. الاستماع اللحظي للمخازن
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'warehouses'), (snap) => {
+                state.warehouses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                syncDropdownsAndManagementUI();
+            }, (err) => console.error(err));
+
+            // 3. الاستماع اللحظي للموظفين (البياعين وأمناء المخازن)
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'staff'), async (snap) => {
+                state.staff = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (state.staff.length === 0 && !initialCheckDone) {
+                    initialCheckDone = true;
+                    await seedInitialDataIfEmpty();
+                    return;
+                }
+                initialCheckDone = true;
+                syncDropdownsAndManagementUI();
+                updateHeaderIdentity();
+                if (!state.deviceProfile && state.staff.length > 0) {
+                    openIdentityModal(true);
+                }
+            }, (err) => console.error(err));
+
+            // 4. الاستماع اللحظي لأوامر التحضير والشات المباشر
+            let firstLoad = true;
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), (snap) => {
+                const loaded = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                
+                if (!firstLoad && loaded.length >= state.orders.length) {
+                    playNotificationSound();
+                }
+                firstLoad = false;
+                state.orders = loaded;
+
+                if (!state.selectedOrderId && state.orders.length > 0) {
+                    state.selectedOrderId = state.orders[0].id;
+                }
+                updateStats();
+                renderOrders();
+                if (state.selectedOrderId) {
+                    renderWorkspace(state.selectedOrderId);
+                }
+            }, (err) => console.error(err));
+        }
+
+        // =====================================================================
+        // إدارة هوية الجهاز (Device Identity)
+        // =====================================================================
+        function updateHeaderIdentity() {
+            const nameEl = document.getElementById('header-user-name');
+            const roleEl = document.getElementById('header-user-role');
+            const roleNames = { sales: 'بياع (مبيعات)', warehouse: 'أمين مخزن', admin: 'إدارة' };
+
+            if (state.deviceProfile) {
+                nameEl.innerText = state.deviceProfile.name;
+                roleEl.innerText = `${roleNames[state.deviceProfile.role] || ''} • ${state.deviceProfile.location || ''}`;
+            } else {
+                nameEl.innerText = 'اختر الموظف';
+                roleEl.innerText = 'غير محدد';
+            }
+        }
+
+        window.openIdentityModal = (force = false) => {
+            const select = document.getElementById('identity-staff-select');
+            const roleNames = { sales: 'بياع', warehouse: 'أمين مخزن', admin: 'إدارة' };
+            select.innerHTML = state.staff.map(s => `
+                <option value="${s.id}" ${state.deviceProfile?.id === s.id ? 'selected' : ''}>
+                    ${s.name} (${roleNames[s.role] || s.role} - ${s.location})
+                </option>
+            `).join('');
+
+            const closeBtn = document.getElementById('close-identity-btn');
+            if (force && !state.deviceProfile) closeBtn.classList.add('hidden');
+            else closeBtn.classList.remove('hidden');
+
+            document.getElementById('identity-modal').classList.remove('hidden');
+            document.getElementById('identity-modal').classList.add('flex');
+        };
+
+        window.closeIdentityModal = () => {
+            document.getElementById('identity-modal').classList.add('hidden');
+            document.getElementById('identity-modal').classList.remove('flex');
+        };
+
+        window.confirmDeviceIdentity = () => {
+            const staffId = document.getElementById('identity-staff-select').value;
+            const chosen = state.staff.find(s => s.id === staffId);
+            if (!chosen) return;
+
+            state.deviceProfile = chosen;
+            localStorage.setItem('china_souq_device_profile', JSON.stringify(chosen));
+            updateHeaderIdentity();
+            closeIdentityModal();
+            if (state.selectedOrderId) renderWorkspace(state.selectedOrderId);
+            showToast(`مرحباً ${chosen.name}، تم ربط الجهاز بنجاح`);
+        };
+
+        // =====================================================================
+        // إدارة الفروع والمخازن والموظفين (إضافة وتعديل وحذف)
+        // =====================================================================
+        function syncDropdownsAndManagementUI() {
+            // 1. تحديث القوائم المنسدلة في نموذج أمر التحضير والفلتر
+            const whFilter = document.getElementById('warehouse-filter');
+            const currentWhFilter = whFilter.value;
+            whFilter.innerHTML = `<option value="all">جميع المخازن (${state.warehouses.length})</option>` +
+                state.warehouses.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+            whFilter.value = currentWhFilter || 'all';
+
+            document.getElementById('form-warehouse').innerHTML = state.warehouses.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+            document.getElementById('form-branch').innerHTML = state.branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+            
+            const salesStaff = state.staff.filter(s => s.role === 'sales' || s.role === 'admin');
+            document.getElementById('form-salesperson').innerHTML = (salesStaff.length ? salesStaff : state.staff)
+                .map(s => `<option value="${s.name}" ${state.deviceProfile?.name === s.name ? 'selected' : ''}>${s.name}</option>`).join('');
+
+            // 2. تحديث قائمة الأماكن في نموذج إضافة موظف
+            const locSelect = document.getElementById('staff-location-input');
+            locSelect.innerHTML = `
+                <optgroup label="الفروع">
+                    ${state.branches.map(b => `<option value="${b.name}">${b.name}</option>`).join('')}
+                </optgroup>
+                <optgroup label="المخازن">
+                    ${state.warehouses.map(w => `<option value="${w.name}">${w.name}</option>`).join('')}
+                </optgroup>
+            `;
+
+            // 3. تحديث جداول الإدارة
+            const roleLabels = {
+                sales: '<span class="bg-brand-500/15 text-brand-400 px-2 py-0.5 rounded-md font-bold">بياع</span>',
+                warehouse: '<span class="bg-amber-500/15 text-amber-400 px-2 py-0.5 rounded-md font-bold">أمين مخزن</span>',
+                admin: '<span class="bg-blue-500/15 text-blue-400 px-2 py-0.5 rounded-md font-bold">إدارة</span>'
+            };
+
+            document.getElementById('mgmt-staff-list').innerHTML = state.staff.map(s => `
+                <tr class="hover:bg-souq-input/60">
+                    <td class="py-2.5 px-3 font-bold text-white">${s.name}</td>
+                    <td class="py-2.5 px-3">${roleLabels[s.role] || s.role}</td>
+                    <td class="py-2.5 px-3 text-zinc-400">${s.location || '-'}</td>
+                    <td class="py-2.5 px-3 text-center space-x-1 space-x-reverse">
+                        <button onclick="editStaff('${s.id}')" class="text-blue-400 hover:text-blue-300 p-1" title="تعديل"><i class="ph-bold ph-pencil-simple text-base"></i></button>
+                        <button onclick="deleteEntity('staff', '${s.id}')" class="text-brand-500 hover:text-brand-400 p-1" title="حذف"><i class="ph-bold ph-trash text-base"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('mgmt-branches-list').innerHTML = state.branches.map(b => `
+                <div class="flex items-center justify-between bg-souq-input border border-souq-border px-4 py-2.5 rounded-xl text-xs">
+                    <span class="font-bold text-white flex items-center gap-2"><i class="ph-fill ph-storefront text-brand-500"></i> ${b.name}</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="editBranch('${b.id}')" class="text-blue-400 hover:text-blue-300 px-2 py-1 rounded bg-souq-card">تعديل</button>
+                        <button onclick="deleteEntity('branches', '${b.id}')" class="text-brand-500 hover:text-brand-400 px-2 py-1 rounded bg-souq-card">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('mgmt-warehouses-list').innerHTML = state.warehouses.map(w => `
+                <div class="flex items-center justify-between bg-souq-input border border-souq-border px-4 py-2.5 rounded-xl text-xs">
+                    <span class="font-bold text-white flex items-center gap-2"><i class="ph-fill ph-warehouse text-amber-400"></i> ${w.name}</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="editWarehouse('${w.id}')" class="text-blue-400 hover:text-blue-300 px-2 py-1 rounded bg-souq-card">تعديل</button>
+                        <button onclick="deleteEntity('warehouses', '${w.id}')" class="text-brand-500 hover:text-brand-400 px-2 py-1 rounded bg-souq-card">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openManagementModal = (tab = 'staff') => {
+            switchMgmtTab(tab);
+            document.getElementById('management-modal').classList.remove('hidden');
+            document.getElementById('management-modal').classList.add('flex');
+        };
+
+        window.closeManagementModal = () => {
+            document.getElementById('management-modal').classList.add('hidden');
+            document.getElementById('management-modal').classList.remove('flex');
+        };
+
+        window.switchMgmtTab = (tab) => {
+            ['staff', 'branches', 'warehouses'].forEach(t => {
+                const btn = document.getElementById(`mgmt-tab-${t}`);
+                const sec = document.getElementById(`mgmt-section-${t}`);
+                if (t === tab) {
+                    btn.className = 'mgmt-tab px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-brand-500 text-white bg-souq-card';
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = 'mgmt-tab px-4 py-2 rounded-t-xl text-xs font-bold border-b-2 border-transparent text-zinc-400 hover:text-white';
+                    sec.classList.add('hidden');
+                }
+            });
+        };
+
+        // إضافة / تعديل موظف
+        window.saveStaffMember = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+            const editId = document.getElementById('edit-staff-id').value;
+            const name = document.getElementById('staff-name-input').value.trim();
+            const role = document.getElementById('staff-role-input').value;
+            const location = document.getElementById('staff-location-input').value;
+
+            if (editId) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'staff', editId), { name, role, location });
+                showToast('تم تعديل بيانات الموظف');
+            } else {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'staff'), { name, role, location });
+                showToast('تمت إضافة الموظف بنجاح');
+            }
+            resetStaffForm();
+        };
+
+        window.editStaff = (id) => {
+            const s = state.staff.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('edit-staff-id').value = s.id;
+            document.getElementById('staff-name-input').value = s.name;
+            document.getElementById('staff-role-input').value = s.role;
+            document.getElementById('staff-location-input').value = s.location;
+            document.getElementById('staff-form-title').innerText = `تعديل بيانات: ${s.name}`;
+            document.getElementById('staff-submit-label').innerText = 'حفظ التعديل';
+            document.getElementById('cancel-edit-staff').classList.remove('hidden');
+        };
+
+        window.resetStaffForm = () => {
+            document.getElementById('edit-staff-id').value = '';
+            document.getElementById('staff-name-input').value = '';
+            document.getElementById('staff-form-title').innerText = 'إضافة بياع أو أمين مخزن جديد';
+            document.getElementById('staff-submit-label').innerText = 'حفظ وإضافة';
+            document.getElementById('cancel-edit-staff').classList.add('hidden');
+        };
+
+        // إضافة / تعديل فرع
+        window.saveBranch = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+            const editId = document.getElementById('edit-branch-id').value;
+            const name = document.getElementById('branch-name-input').value.trim();
+            if (editId) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'branches', editId), { name });
+                showToast('تم تعديل اسم الفرع');
+            } else {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'branches'), { name });
+                showToast('تمت إضافة الفرع بنجاح');
+            }
+            resetBranchForm();
+        };
+
+        window.editBranch = (id) => {
+            const b = state.branches.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('edit-branch-id').value = b.id;
+            document.getElementById('branch-name-input').value = b.name;
+            document.getElementById('branch-submit-label').innerText = 'حفظ التعديل';
+            document.getElementById('cancel-edit-branch').classList.remove('hidden');
+        };
+
+        window.resetBranchForm = () => {
+            document.getElementById('edit-branch-id').value = '';
+            document.getElementById('branch-name-input').value = '';
+            document.getElementById('branch-submit-label').innerText = 'إضافة فرع';
+            document.getElementById('cancel-edit-branch').classList.add('hidden');
+        };
+
+        // إضافة / تعديل مخزن
+        window.saveWarehouse = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+            const editId = document.getElementById('edit-warehouse-id').value;
+            const name = document.getElementById('warehouse-name-input').value.trim();
+            if (editId) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'warehouses', editId), { name });
+                showToast('تم تعديل اسم المخزن');
+            } else {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'warehouses'), { name });
+                showToast('تمت إضافة المخزن بنجاح');
+            }
+            resetWarehouseForm();
+        };
+
+        window.editWarehouse = (id) => {
+            const w = state.warehouses.find(x => x.id === id);
+            if (!w) return;
+            document.getElementById('edit-warehouse-id').value = w.id;
+            document.getElementById('warehouse-name-input').value = w.name;
+            document.getElementById('warehouse-submit-label').innerText = 'حفظ التعديل';
+            document.getElementById('cancel-edit-warehouse').classList.remove('hidden');
+        };
+
+        window.resetWarehouseForm = () => {
+            document.getElementById('edit-warehouse-id').value = '';
+            document.getElementById('warehouse-name-input').value = '';
+            document.getElementById('warehouse-submit-label').innerText = 'إضافة مخزن';
+            document.getElementById('cancel-edit-warehouse').classList.add('hidden');
+        };
+
+        window.deleteEntity = async (colName, docId) => {
+            if (!db || !currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, docId));
+            showToast('تم الحذف بنجاح');
+        };
+
+        // =====================================================================
+        // إدارة أوامر التحضير ودورة العمل والشات
+        // =====================================================================
+        function updateStats() {
+            document.getElementById('stat-total').innerText = state.orders.length;
+            document.getElementById('stat-preparing').innerText = state.orders.filter(o => o.status === 'requested' || o.status === 'preparing').length;
+            document.getElementById('stat-shipped').innerText = state.orders.filter(o => o.status === 'shipped').length;
+            document.getElementById('stat-received').innerText = state.orders.filter(o => o.status === 'received').length;
+        }
+
+        window.setFilter = (filter) => {
+            state.currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                if (tab.dataset.filter === filter) {
+                    tab.className = 'filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-brand-600 text-white shadow';
+                } else {
+                    tab.className = 'filter-tab px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-souq-input text-zinc-400 hover:text-white border border-souq-border';
+                }
+            });
+            renderOrders();
+        };
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'requested': return { label: '1. أمر تحضير جديد', color: 'bg-brand-500/15 text-brand-400 border-brand-500/30', icon: 'ph-bell-ringing' };
+                case 'preparing': return { label: '2. جاري التحضير', color: 'bg-amber-500/15 text-amber-400 border-amber-500/30', icon: 'ph-package' };
+                case 'shipped': return { label: '3. تم إرسال البضاعة', color: 'bg-blue-500/15 text-blue-400 border-blue-500/30', icon: 'ph-truck' };
+                case 'received': return { label: '4. تم الاستلام', color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', icon: 'ph-check-circle' };
+            }
+        }
+
+        window.renderOrders = () => {
+            const container = document.getElementById('orders-list-container');
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const whFilter = document.getElementById('warehouse-filter').value;
+
+            const filtered = state.orders.filter(order => {
+                if (state.currentFilter === 'pending_prep' && !(order.status === 'requested' || order.status === 'preparing')) return false;
+                if (state.currentFilter !== 'all' && state.currentFilter !== 'pending_prep' && order.status !== state.currentFilter) return false;
+                if (whFilter !== 'all' && order.warehouse !== whFilter) return false;
+
+                if (searchQuery) {
+                    const matchText = `${order.invoiceNo} ${order.branch} ${order.warehouse} ${order.salesperson}`.toLowerCase();
+                    const matchItems = (order.items || []).some(i => i.name.toLowerCase().includes(searchQuery));
+                    return matchText.includes(searchQuery) || matchItems;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-souq-card border border-souq-border rounded-2xl p-8 text-center text-xs text-zinc-400">لا توجد أوامر تحضير مطابقة حالياً</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(order => {
+                const badge = getStatusBadge(order.status);
+                const isSelected = order.id === state.selectedOrderId;
+                const isUrgent = order.priority === 'urgent' && order.status !== 'received';
+                const msgs = order.messages || [];
+                const lastMsg = msgs[msgs.length - 1];
+
+                return `
+                    <div onclick="selectOrder('${order.id}')" class="cursor-pointer rounded-2xl p-4 transition-all border ${isSelected ? 'bg-[#1b202b] border-brand-500 shadow-lg' : 'bg-souq-card border-souq-border hover:border-zinc-500'} ${isUrgent ? 'urgent-pulse' : ''}">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-black text-white">${order.invoiceNo}</span>
+                                    ${isUrgent ? '<span class="text-[10px] font-bold bg-brand-600 text-white px-2 py-0.5 rounded-md">مستعجل</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-amber-400 font-bold mt-1 flex items-center gap-1">
+                                    <i class="ph-fill ph-warehouse"></i> ${order.warehouse || 'المخزن الرئيسي'}
+                                </p>
+                                <p class="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1">
+                                    <i class="ph-fill ph-storefront text-brand-500"></i> ${order.branch} • <span class="text-zinc-300">${order.salesperson}</span>
+                                </p>
+                            </div>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${badge.color}">
+                                <i class="ph-bold ${badge.icon}"></i> ${badge.label}
+                            </span>
+                        </div>
+
+                        <div class="bg-souq-input rounded-xl px-3 py-1.5 mb-2 border border-souq-border text-[11px] text-zinc-300 truncate">
+                            <strong>${(order.items || []).length} أصناف:</strong> ${(order.items || []).map(i => `${i.name} (${i.qty})`).join(' • ')}
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-souq-border/60">
+                            <span class="truncate max-w-[78%] flex items-center gap-1">
+                                <i class="ph-bold ph-chat-teardrop-text text-brand-400"></i> ${lastMsg ? lastMsg.text : ''}
+                            </span>
+                            <span>${order.timeLabel || ''}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.selectOrder = (orderId) => {
+            state.selectedOrderId = orderId;
+            renderOrders();
+            renderWorkspace(orderId);
+        };
+
+        function renderWorkspace(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const panel = document.getElementById('workspace-panel');
+            const badge = getStatusBadge(order.status);
+            const userRole = state.deviceProfile?.role || 'admin';
+
+            let actionHtml = '';
+            if (order.status === 'requested') {
+                actionHtml = `
+                    <button onclick="startPreparing('${order.id}')" class="w-full bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg">
+                        <i class="ph-bold ph-package text-base"></i>
+                        <span>استلام الأمر وبدء التحضير بالمخزن</span>
+                    </button>
+                `;
+            } else if (order.status === 'preparing') {
+                actionHtml = `
+                    <button onclick="openShipModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg">
+                        <i class="ph-bold ph-truck text-base"></i>
+                        <span>تأكيد تجهيز وإرسال البضاعة (خروج من المخزن)</span>
+                    </button>
+                `;
+            } else if (order.status === 'shipped') {
+                actionHtml = `
+                    <button onclick="openReceiveModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg">
+                        <i class="ph-bold ph-check-circle text-base"></i>
+                        <span>تأكيد استلام البضاعة ومطابقة الكميات</span>
+                    </button>
+                `;
+            } else {
+                actionHtml = `
+                    <div class="w-full bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-2.5 text-xs text-emerald-300 flex items-center gap-2 font-bold">
+                        <i class="ph-bold ph-seal-check text-lg"></i>
+                        <span>مكتمل: ${order.receiveInfo}</span>
+                    </div>
+                `;
+            }
+
+            const steps = [
+                { key: 'requested', label: '1. أمر تحضير' },
+                { key: 'preparing', label: '2. جاري التحضير' },
+                { key: 'shipped', label: '3. تم الإرسال' },
+                { key: 'received', label: '4. تم الاستلام' }
+            ];
+            const stepIdx = steps.findIndex(s => s.key === order.status);
+
+            const quickReplies = userRole === 'warehouse'
+                ? ['البضاعة جاهزة للاستلام', 'جاري التغليف الآن', 'تم التسليم للسائق', 'يوجد ملاحظة في الكمية']
+                : ['يرجى الاستعجال العميل منتظر', 'هل تم تحميل الطلبية؟', 'تم الاستلام والمطابقة', 'يرجى التأكد من التغليف'];
+
+            panel.innerHTML = `
+                <div class="bg-[#1f242d] px-5 py-4 border-b border-souq-border">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-black text-white">${order.invoiceNo}</span>
+                                ${order.priority === 'urgent' ? '<span class="text-[11px] bg-brand-600 text-white px-2 py-0.5 rounded font-bold">مستعجل</span>' : ''}
+                            </div>
+                            <p class="text-xs text-zinc-300 mt-1">
+                                المخزن: <strong class="text-amber-400">${order.warehouse}</strong> • الفرع: <strong>${order.branch}</strong> • البياع: <strong>${order.salesperson}</strong>
+                            </p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${badge.color}">
+                            <i class="ph-bold ${badge.icon}"></i> ${badge.label}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1.5 mt-4">
+                        ${steps.map((s, idx) => `
+                            <div class="text-center">
+                                <div class="h-1.5 rounded-full mb-1 ${idx <= stepIdx ? 'bg-brand-500' : 'bg-zinc-700'}"></div>
+                                <span class="text-[10px] font-bold ${idx <= stepIdx ? 'text-white' : 'text-zinc-500'}">${s.label}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="p-4 bg-souq-card border-b border-souq-border space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-zinc-300">الأصناف المطلوبة (${(order.items || []).length})</span>
+                        ${order.shelfLocation ? `<span class="bg-souq-input text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-md">موقع الرف: ${order.shelfLocation}</span>` : ''}
+                        ${order.driverInfo ? `<span class="bg-souq-input text-blue-400 border border-blue-500/30 px-2.5 py-0.5 rounded-md">الشحن: ${order.driverInfo}</span>` : ''}
+                    </div>
+
+                    <div class="bg-souq-input rounded-xl border border-souq-border overflow-hidden max-h-36 overflow-y-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-[#1f242d] text-zinc-400 border-b border-souq-border">
+                                <tr>
+                                    <th class="py-1.5 px-3">اسم الصنف</th>
+                                    <th class="py-1.5 px-3 text-center w-20">الكمية</th>
+                                    <th class="py-1.5 px-3 text-center w-20">الوحدة</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-souq-border">
+                                ${(order.items || []).map(item => `
+                                    <tr>
+                                        <td class="py-1.5 px-3 font-bold text-zinc-200">${item.name}</td>
+                                        <td class="py-1.5 px-3 text-center font-black text-brand-400">${item.qty}</td>
+                                        <td class="py-1.5 px-3 text-center text-zinc-400">${item.unit}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>${actionHtml}</div>
+                </div>
+
+                <!-- الشات المباشر بين البياعين والمخزن -->
+                <div class="flex flex-col h-[330px] bg-souq-input">
+                    <div class="px-4 py-2 bg-[#1f242d] border-b border-souq-border flex items-center justify-between">
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            شات التحضير المباشر (${order.invoiceNo})
+                        </span>
+                        <span class="text-[10px] text-zinc-400">مزامنة فورية أونلاين</span>
+                    </div>
+
+                    <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3">
+                        ${(order.messages || []).map(msg => {
+                            if (msg.type === 'system') {
+                                return `
+                                    <div class="flex justify-center">
+                                        <div class="bg-souq-card border border-souq-border text-zinc-300 text-[11px] px-3 py-1 rounded-full text-center">
+                                            <i class="ph-bold ph-info text-brand-400"></i> ${msg.text} <span class="text-zinc-500 text-[10px]">(${msg.time})</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                            const isSales = msg.type === 'sales';
+                            return `
+                                <div class="flex flex-col ${isSales ? 'items-start' : 'items-end'}">
+                                    <span class="text-[10px] text-zinc-400 mb-1 px-1">${msg.sender} • ${msg.time}</span>
+                                    <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${isSales ? 'bg-souq-card text-white rounded-tr-none border border-souq-border' : 'bg-brand-600 text-white rounded-tl-none shadow'}">
+                                        ${msg.text}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="px-3 py-1.5 bg-souq-card border-t border-souq-border flex items-center gap-1.5 overflow-x-auto">
+                        <span class="text-[10px] text-zinc-500 shrink-0 font-bold">رد سريع:</span>
+                        ${quickReplies.map(r => `
+                            <button type="button" onclick="sendQuickReply('${r}')" class="text-[11px] bg-souq-input hover:bg-zinc-800 text-zinc-300 px-2.5 py-1 rounded-lg border border-souq-border whitespace-nowrap">
+                                ${r}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <form onsubmit="handleSendMessage(event)" class="p-3 bg-souq-card border-t border-souq-border flex items-center gap-2">
+                        <input type="text" id="chat-input" placeholder="اكتب رسالتك للمخزن أو البياع..." class="flex-1 bg-souq-input border border-souq-border focus:border-brand-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <span>إرسال</span>
+                            <i class="ph-bold ph-paper-plane-left"></i>
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            const chatBox = document.getElementById('chat-messages-box');
+            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function getTimeNow() {
+            return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        window.handleSendMessage = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser || !state.selectedOrderId) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const order = state.orders.find(o => o.id === state.selectedOrderId);
+            const profile = state.deviceProfile || { name: 'موظف', role: 'sales' };
+            const roleLabel = profile.role === 'warehouse' ? 'أمين مخزن' : (profile.role === 'admin' ? 'إدارة' : 'بياع');
+
+            const updatedMessages = [...(order.messages || []), {
+                type: profile.role === 'warehouse' ? 'warehouse' : 'sales',
+                sender: `${profile.name} (${roleLabel})`,
+                text,
+                time: getTimeNow()
+            }];
+
+            input.value = '';
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', order.id), {
+                messages: updatedMessages
+            });
+        };
+
+        window.sendQuickReply = (text) => {
+            const input = document.getElementById('chat-input');
+            input.value = text;
+            handleSendMessage(new Event('submit'));
+        };
+
+        // إنشاء أمر تحضير جديد
+        window.openNewOrderModal = () => {
+            document.getElementById('form-invoice').value = `CS-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 899)}`;
+            document.getElementById('new-order-modal').classList.remove('hidden');
+            document.getElementById('new-order-modal').classList.add('flex');
+        };
+
+        window.closeNewOrderModal = () => {
+            document.getElementById('new-order-modal').classList.add('hidden');
+            document.getElementById('new-order-modal').classList.remove('flex');
+        };
+
+        window.addItemRow = () => {
+            const container = document.getElementById('items-container');
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-12 gap-2 item-row';
+            row.innerHTML = `
+                <input type="text" placeholder="اسم الصنف أو الكود" required class="col-span-7 bg-souq-card border border-souq-border rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-brand-500 item-name">
+                <input type="number" min="1" value="1" required class="col-span-3 bg-souq-card border border-souq-border rounded-lg px-3 py-2 text-xs text-white text-center outline-none focus:border-brand-500 item-qty">
+                <div class="col-span-2 flex gap-1">
+                    <select class="w-full bg-souq-card border border-souq-border rounded-lg px-1 py-2 text-xs text-zinc-300 outline-none item-unit">
+                        <option value="قطعة">قطعة</option>
+                        <option value="كرتونة">كرتونة</option>
+                        <option value="طقم">طقم</option>
+                        <option value="دستة">دستة</option>
+                    </select>
+                    <button type="button" onclick="this.closest('.item-row').remove()" class="text-brand-500 px-1"><i class="ph-bold ph-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(row);
+        };
+
+        window.handleCreateOrder = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) return;
+
+            const invoiceNo = document.getElementById('form-invoice').value.trim();
+            const warehouse = document.getElementById('form-warehouse').value;
+            const branch = document.getElementById('form-branch').value;
+            const salesperson = document.getElementById('form-salesperson').value;
+            const priority = document.getElementById('form-priority').value;
+            const notes = document.getElementById('form-notes').value.trim();
+
+            const items = [];
+            document.querySelectorAll('#items-container .item-row').forEach(row => {
+                const name = row.querySelector('.item-name').value.trim();
+                const qty = parseInt(row.querySelector('.item-qty').value) || 1;
+                const unit = row.querySelector('.item-unit').value;
+                if (name) items.push({ name, qty, unit });
+            });
+
+            const timeNow = getTimeNow();
+            const messages = [{
+                type: 'system',
+                text: `قام البياع (${salesperson}) بإنشاء أمر تحضير بضاعة للاستلام ${priority === 'urgent' ? '[مستعجل]' : ''}`,
+                time: timeNow
+            }];
+            if (notes) {
+                messages.push({ type: 'sales', sender: `${salesperson} (بياع)`, text: notes, time: timeNow });
+            }
+
+            const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), {
+                invoiceNo,
+                warehouse,
+                branch,
+                salesperson,
+                priority,
+                status: 'requested',
+                createdAt: Date.now(),
+                timeLabel: timeNow,
+                shelfLocation: '',
+                driverInfo: '',
+                receiveInfo: '',
+                items,
+                messages
+            });
+
+            state.selectedOrderId = docRef.id;
+            closeNewOrderModal();
+            document.getElementById('new-order-form').reset();
+            showToast(`تم إرسال أمر التحضير ${invoiceNo} إلى ${warehouse}`);
+        };
+
+        // تحديث مراحل الطلب
+        window.startPreparing = async (orderId) => {
+            if (!db || !currentUser) return;
+            const order = state.orders.find(o => o.id === orderId);
+            const keeper = state.deviceProfile?.name || 'أمين المخزن';
+            const updatedMessages = [...(order.messages || []), {
+                type: 'system',
+                text: `استلم (${keeper}) الأمر وبدأ التحضير في ${order.warehouse}`,
+                time: getTimeNow()
+            }];
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), {
+                status: 'preparing',
+                shelfLocation: 'قيد التجهيز والتغليف',
+                messages: updatedMessages
+            });
+            showToast('تم بدء تحضير البضاعة');
+        };
+
+        window.openShipModal = () => {
+            document.getElementById('ship-order-modal').classList.remove('hidden');
+            document.getElementById('ship-order-modal').classList.add('flex');
+        };
+        window.closeShipModal = () => {
+            document.getElementById('ship-order-modal').classList.add('hidden');
+            document.getElementById('ship-order-modal').classList.remove('flex');
+        };
+
+        window.confirmShipOrder = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser || !state.selectedOrderId) return;
+            const order = state.orders.find(o => o.id === state.selectedOrderId);
+            const driver = document.getElementById('ship-driver').value.trim();
+            const packages = document.getElementById('ship-packages').value.trim();
+            const driverInfo = `${driver} (${packages})`;
+
+            const updatedMessages = [...(order.messages || []), {
+                type: 'system',
+                text: `تم إرسال البضاعة من المخزن مع: ${driverInfo}`,
+                time: getTimeNow()
+            }];
+
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', order.id), {
+                status: 'shipped',
+                driverInfo,
+                messages: updatedMessages
+            });
+            closeShipModal();
+            showToast('تم تأكيد إرسال البضاعة');
+        };
+
+        window.openReceiveModal = () => {
+            document.getElementById('receive-order-modal').classList.remove('hidden');
+            document.getElementById('receive-order-modal').classList.add('flex');
+        };
+        window.closeReceiveModal = () => {
+            document.getElementById('receive-order-modal').classList.add('hidden');
+            document.getElementById('receive-order-modal').classList.remove('flex');
+        };
+
+        window.confirmReceiveOrder = async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser || !state.selectedOrderId) return;
+            const order = state.orders.find(o => o.id === state.selectedOrderId);
+            const condition = document.getElementById('receive-condition').value;
+            const notes = document.getElementById('receive-notes').value.trim();
+            const receiver = state.deviceProfile?.name || 'الفرع';
+            const receiveInfo = `${condition} - ${notes} (${receiver})`;
+
+            const updatedMessages = [...(order.messages || []), {
+                type: 'system',
+                text: `تم استلام البضاعة: ${receiveInfo}`,
+                time: getTimeNow()
+            }];
+
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', order.id), {
+                status: 'received',
+                receiveInfo,
+                messages: updatedMessages
+            });
+            closeReceiveModal();
+            showToast('تم تأكيد استلام البضاعة وإغلاق الطلب');
+        };
+
+        // نافذة التثبيت ونسخ الرابط
+        window.openInstallModal = () => {
+            document.getElementById('share-url-input').value = window.location.href;
+            document.getElementById('install-modal').classList.remove('hidden');
+            document.getElementById('install-modal').classList.add('flex');
+        };
+        window.closeInstallModal = () => {
+            document.getElementById('install-modal').classList.add('hidden');
+            document.getElementById('install-modal').classList.remove('flex');
+        };
+
+        window.copySystemLink = () => {
+            const input = document.getElementById('share-url-input');
+            input.select();
+            document.execCommand('copy');
+            showToast('تم نسخ رابط السيستم! أرسله لأجهزة المخزن والبياعين');
+        };
+
+        window.showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
+        };
+
+        // تشغيل النظام عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            setFilter('all');
+            initRealtimeSystem();
+        });
+    </script>
+</body>
+</html>
