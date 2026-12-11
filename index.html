@@ -1720,6 +1720,8 @@
 
     // Sync Staff
     onValue(ref(db, "staff"), async (snap) => {
+      connBadge.classList.add("online");
+      connLabel.textContent = "متصل لحظياً بـ Firebase";
       const data = snap.val();
       if (data && Object.keys(data).length > 0) {
         staffList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
@@ -2211,8 +2213,7 @@
       });
 
       const escapeCsvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const csvString = "﻿" + csvRows.map((r) => r.map(escapeCsvCell).join(",")).join("
-");
+      const csvString = "﻿" + csvRows.map((r) => r.map(escapeCsvCell).join(",")).join("\n");
       const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
