@@ -1394,11 +1394,27 @@
     let realTodayKey = getLocalDateKey();
     let selectedDateKey = realTodayKey;
 
-    let staffList = [...DEFAULT_STAFF];
-    let catalogList = [];
-    let allOrdersList = [];
-    let chatByDateMap = {};
-    let gatePin = DEFAULT_GATE_PIN;
+    function loadLocalFallback(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocalFallback(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    let staffList = loadLocalFallback("cs_staff_cache", DEFAULT_STAFF);
+    if (!Array.isArray(staffList) || !staffList.length) staffList = [...DEFAULT_STAFF];
+    let catalogList = loadLocalFallback("cs_catalog_cache", []);
+    let allOrdersList = loadLocalFallback("cs_orders_cache", []);
+    let chatByDateMap = loadLocalFallback("cs_chats_cache", {});
+    let gatePin = localStorage.getItem("cs_gate_pin_cache") || DEFAULT_GATE_PIN;
 
     let activeStaffId = localStorage.getItem("cs_active_staff_id") || DEFAULT_STAFF[0].id;
     let statusFilter = "all";
@@ -1707,19 +1723,23 @@
       const data = snap.val();
       if (data && Object.keys(data).length > 0) {
         staffList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+        saveLocalFallback("cs_staff_cache", staffList);
       } else if (!seededDefaultStaff) {
         seededDefaultStaff = true;
-        for (const item of DEFAULT_STAFF) {
-          await set(ref(db, `staff/${item.id}`), {
-            name: item.name,
-            role: item.role,
-            branch: item.branch,
-            accessCode: item.accessCode
-          });
-        }
+        staffList = [...DEFAULT_STAFF];
+        saveLocalFallback("cs_staff_cache", staffList);
+        renderAll();
+        try {
+          for (const item of DEFAULT_STAFF) {
+            await set(ref(db, `staff/${item.id}`), {
+              name: item.name,
+              role: item.role,
+              branch: item.branch,
+              accessCode: item.accessCode
+            });
+          }
+        } catch {}
         return;
-      } else {
-        staffList = [];
       }
 
       if (staffList.length && !staffList.some((s) => s.id === activeStaffId)) {
@@ -1727,6 +1747,9 @@
         localStorage.setItem("cs_active_staff_id", activeStaffId);
       }
 
+      renderAll();
+    }, () => {
+      connLabel.textContent = "وضع محلي / تحقق من قواعد Firebase";
       renderAll();
     });
 
@@ -1739,8 +1762,11 @@
 
     // Sync Part Number Catalog
     onValue(ref(db, "partCatalog"), (snap) => {
-      const data = snap.val() || {};
-      catalogList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+      const data = snap.val();
+      if (data) {
+        catalogList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+        saveLocalFallback("cs_catalog_cache", catalogList);
+      }
       renderCatalogTable();
     });
 
@@ -1759,16 +1785,19 @@
 
     // Sync Orders
     onValue(ref(db, "prepOrders"), (snap) => {
-      const data = snap.val() || {};
-      allOrdersList = Object.entries(data).map(([id, item]) => {
-        const orderDate = item.orderDate || getLocalDateKey(new Date(item.createdAt || Date.now()));
-        return {
-          id,
-          ...item,
-          orderDate,
-          items: normalizeOrderItems(item)
-        };
-      });
+      const data = snap.val();
+      if (data) {
+        allOrdersList = Object.entries(data).map(([id, item]) => {
+          const orderDate = item.orderDate || getLocalDateKey(new Date(item.createdAt || Date.now()));
+          return {
+            id,
+            ...item,
+            orderDate,
+            items: normalizeOrderItems(item)
+          };
+        });
+        saveLocalFallback("cs_orders_cache", allOrdersList);
+      }
       renderStaffPage();
       renderReportView();
       renderSysAdminOrders();
@@ -1776,7 +1805,11 @@
 
     // Sync Daily Chats
     onValue(ref(db, "dailyChats"), (snap) => {
-      chatByDateMap = snap.val() || {};
+      const data = snap.val();
+      if (data) {
+        chatByDateMap = data;
+        saveLocalFallback("cs_chats_cache", chatByDateMap);
+      }
       renderChatFeed();
     });
 
