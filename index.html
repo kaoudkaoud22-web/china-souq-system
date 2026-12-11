@@ -57,7 +57,6 @@
       z-index: 40;
     }
 
-    /* CHINA SOUQ Red & Black Brand Logo */
     .brand {
       display: flex;
       align-items: center;
@@ -98,13 +97,8 @@
       background: #0d0d10;
     }
 
-    .cs-logo-wordmark .w-china {
-      color: #ffffff;
-    }
-
-    .cs-logo-wordmark .w-souq {
-      color: #ef4444;
-    }
+    .cs-logo-wordmark .w-china { color: #ffffff; }
+    .cs-logo-wordmark .w-souq { color: #ef4444; }
 
     .brand-desc {
       font-size: 11.5px;
@@ -183,17 +177,14 @@
       white-space: nowrap;
     }
 
-    .nav-btn:hover {
-      color: var(--text-main);
-    }
-
+    .nav-btn:hover { color: var(--text-main); }
     .nav-btn.active {
       color: #fff;
       border-bottom-color: var(--accent);
     }
 
     .container {
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 18px 20px 44px;
     }
@@ -203,7 +194,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 18px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -222,6 +213,52 @@
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
+    }
+
+    .date-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-controls input[type="date"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .date-controls input[type="date"]:focus {
+      border-color: var(--accent);
+    }
+
+    .archive-banner {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
 
     .stats-row {
@@ -254,24 +291,17 @@
     .stat-num.green { color: #34d399; }
     .stat-num.red { color: #ef4444; }
 
-    .view-section {
-      display: none;
-    }
-
-    .view-section.active {
-      display: block;
-    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.3fr 0.95fr;
+      grid-template-columns: 1.32fr 0.95fr;
       gap: 18px;
     }
 
     @media (max-width: 1020px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+      .main-grid { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -347,9 +377,7 @@
       transition: 0.15s;
     }
 
-    .btn:hover {
-      background: var(--accent-hover);
-    }
+    .btn:hover { background: var(--accent-hover); }
 
     .btn-secondary {
       background: var(--bg-card);
@@ -357,18 +385,14 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
-      background: #23232b;
-    }
+    .btn-secondary:hover { background: #23232b; }
 
     .btn-success {
       background: #059669;
       color: #fff;
     }
 
-    .btn-success:hover {
-      background: #047857;
-    }
+    .btn-success:hover { background: #047857; }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
@@ -376,9 +400,7 @@
       border: 1px solid rgba(239, 68, 68, 0.38);
     }
 
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.3);
-    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
 
     .btn-sm {
       padding: 6px 10px;
@@ -386,7 +408,6 @@
       border-radius: 8px;
     }
 
-    /* Order Card */
     .orders-stack {
       display: flex;
       flex-direction: column;
@@ -404,9 +425,7 @@
       gap: 9px;
     }
 
-    .order-card.preparing {
-      border-right-color: var(--info);
-    }
+    .order-card.preparing { border-right-color: var(--info); }
 
     .order-card.prepared {
       border-right-color: var(--success);
@@ -476,6 +495,16 @@
       border: 1px solid rgba(239, 68, 68, 0.4);
     }
 
+    .carryover-badge {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
     .chips-row {
       display: flex;
       flex-wrap: wrap;
@@ -535,9 +564,7 @@
       color: var(--text-muted);
     }
 
-    .people-line strong {
-      color: #f4f4f5;
-    }
+    .people-line strong { color: #f4f4f5; }
 
     .order-actions {
       display: flex;
@@ -546,11 +573,10 @@
       padding-top: 4px;
     }
 
-    /* Chat */
     .chat-panel {
       display: flex;
       flex-direction: column;
-      height: 600px;
+      height: 620px;
     }
 
     .chat-feed {
@@ -591,13 +617,8 @@
       font-weight: 700;
     }
 
-    .chat-sender {
-      color: #ef4444;
-    }
-
-    .chat-bubble.mine .chat-sender {
-      color: #fca5a5;
-    }
+    .chat-sender { color: #ef4444; }
+    .chat-bubble.mine .chat-sender { color: #fca5a5; }
 
     .chat-body {
       font-size: 13px;
@@ -622,14 +643,9 @@
       outline: none;
     }
 
-    .chat-send-row input:focus {
-      border-color: var(--accent);
-    }
+    .chat-send-row input:focus { border-color: var(--accent); }
 
-    /* Staff Table */
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     table {
       width: 100%;
@@ -684,7 +700,6 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <!-- CHINA SOUQ Red & Black Logo -->
       <div class="cs-logo-box" aria-label="CHINA SOUQ">
         <div class="cs-logo-icon">CS</div>
         <div class="cs-logo-wordmark">
@@ -693,7 +708,7 @@
         </div>
       </div>
       <div>
-        <div class="brand-desc">طلبات التجهيز والدردشة • البياع يرسل الطلب • أمين المخزن يؤكد الحالة والتوفر</div>
+        <div class="brand-desc">طلبات التجهيز والدردشة • أوامر اليوم تظهر لكل أمناء المخازن • ترحيل المعلق تلقائياً وأرشيف يومي</div>
       </div>
     </div>
 
@@ -721,6 +736,23 @@
       <div style="font-size:12px;color:#a1a1aa;" id="permissionNote"></div>
     </section>
 
+    <!-- Date & Archive Bar -->
+    <section class="date-bar">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <strong style="font-size:13.5px;color:#fff;" id="liveSystemDateLabel">تاريخ اليوم: ...</strong>
+        <span style="font-size:12px;color:#a1a1aa;" id="dayRolloverInfo">يتم فصل المحادثات والأوامر المكتملة تلقائياً عند بداية يوم جديد (00:00)</span>
+      </div>
+
+      <div class="date-controls">
+        <label for="filterDateInput" style="font-size:12px;color:#a1a1aa;font-weight:700;">فلترة بالتاريخ (أرشيف الأيام):</label>
+        <input type="date" id="filterDateInput" />
+        <button type="button" class="btn btn-sm btn-secondary" id="prevDayBtn">اليوم السابق</button>
+        <button type="button" class="btn btn-sm" id="todayBtn">اليوم الحالي</button>
+      </div>
+    </section>
+
+    <div id="archiveBanner" class="archive-banner" style="display:none;"></div>
+
     <section class="stats-row">
       <div class="stat-box">
         <div class="stat-title">قيد التحضير</div>
@@ -735,7 +767,7 @@
         <div class="stat-num green" id="statPrepared">0</div>
       </div>
       <div class="stat-box">
-        <div class="stat-title">رسائل الدردشة</div>
+        <div class="stat-title">رسائل التاريخ المحدد</div>
         <div class="stat-num red" id="statChat">0</div>
       </div>
     </section>
@@ -744,17 +776,13 @@
     <section id="staffPageView" class="view-section active">
       <div class="main-grid">
         <div>
-          <!-- Sales Order Creation Form (Only visible to Sales) -->
+          <!-- Sales Order Creation Form -->
           <div class="card" id="createOrderCard">
             <div class="card-head">
-              <div class="card-title">إنشاء طلب تجهيز جديد (للبياع فقط)</div>
+              <div class="card-title">إنشاء أمر تحضير جديد (يظهر لجميع أمناء المخازن)</div>
             </div>
             <form id="orderCreateForm">
               <div class="form-grid">
-                <div class="field">
-                  <label>أمين المخزن المسؤول عن التحضير</label>
-                  <select id="orderWarehouseSelect" required></select>
-                </div>
                 <div class="field">
                   <label>البارت نمبر (Part Number)</label>
                   <input type="text" id="orderPartNumber" placeholder="مثال: MG-9921-A" required />
@@ -801,14 +829,14 @@
                   <input type="text" id="orderDetailsNote" placeholder="مثال: أوبر هيوصل الساعة 5 أو العميل جاي الآن" />
                 </div>
               </div>
-              <button type="submit" class="btn">إرسال الأوردر إلى أمين المخزن</button>
+              <button type="submit" class="btn">إرسال أمر التحضير لجميع أمناء المخازن</button>
             </form>
           </div>
 
           <!-- Orders List -->
           <div class="card">
             <div class="card-head">
-              <div class="card-title" id="ordersListTitle">الأوامر الخاصة بصفحتك</div>
+              <div class="card-title" id="ordersListTitle">أوامر التحضير</div>
             </div>
             <div class="filter-pills">
               <button class="btn btn-sm btn-secondary status-filter active" data-status="all">الكل</button>
@@ -818,19 +846,19 @@
               <button class="btn btn-sm btn-secondary status-filter" data-status="unavailable">❌ القطعة مش موجودة</button>
             </div>
             <div id="staffOrdersContainer" class="orders-stack">
-              <div class="empty-box">لا توجد أوامر حالياً.</div>
+              <div class="empty-box">لا توجد أوامر في هذا التاريخ.</div>
             </div>
           </div>
         </div>
 
-        <!-- Right: Live Chat -->
+        <!-- Right: Daily Chat -->
         <div class="card chat-panel">
           <div class="card-head">
-            <div class="card-title">دردشة البياعين وأمناء المخازن</div>
-            <button type="button" id="clearChatBtn" class="btn btn-sm btn-secondary">مسح الدردشة</button>
+            <div class="card-title" id="chatPanelTitle">محادثات اليوم</div>
+            <button type="button" id="clearChatBtn" class="btn btn-sm btn-secondary">مسح محادثات التاريخ</button>
           </div>
           <div id="chatFeed" class="chat-feed">
-            <div class="empty-box">ابدأ الدردشة بين البياعين والمخازن...</div>
+            <div class="empty-box">لا توجد رسائل في هذا التاريخ...</div>
           </div>
           <form id="chatSendForm" class="chat-send-row">
             <input type="text" id="chatMessageInput" placeholder="اكتب رسالة للفريق..." autocomplete="off" required />
@@ -925,8 +953,37 @@
       { id: "wh_2", name: "سعيد حسن", role: "warehouse", branch: "مخزن المقطم" }
     ];
 
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDateKey(dateKey, deltaDays) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return getLocalDateKey(dt);
+    }
+
+    function formatArabicDate(dateKey) {
+      if (!dateKey) return "";
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("ar-EG", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    let realTodayKey = getLocalDateKey();
+    let selectedDateKey = realTodayKey;
+
     let staffList = [...DEFAULT_STAFF];
-    let ordersList = [];
+    let allOrdersList = [];
+    let chatByDateMap = {};
     let activeStaffId = localStorage.getItem("cs_active_staff_id") || DEFAULT_STAFF[0].id;
     let statusFilter = "all";
     let seededDefaultStaff = false;
@@ -936,6 +993,8 @@
     const activeStaffSelect = document.getElementById("activeStaffSelect");
     const orderDeliveryMode = document.getElementById("orderDeliveryMode");
     const orderUberSent = document.getElementById("orderUberSent");
+    const filterDateInput = document.getElementById("filterDateInput");
+    filterDateInput.value = selectedDateKey;
 
     function syncUberSelect() {
       const isUber = orderDeliveryMode.value === "uber";
@@ -944,6 +1003,47 @@
     }
     orderDeliveryMode.addEventListener("change", syncUberSelect);
     syncUberSelect();
+
+    function refreshDateHeader() {
+      realTodayKey = getLocalDateKey();
+      document.getElementById("liveSystemDateLabel").textContent =
+        `تاريخ اليوم: ${formatArabicDate(realTodayKey)} (${realTodayKey})`;
+    }
+    refreshDateHeader();
+
+    setInterval(() => {
+      const nowKey = getLocalDateKey();
+      if (nowKey !== realTodayKey) {
+        const prevToday = realTodayKey;
+        realTodayKey = nowKey;
+        if (selectedDateKey === prevToday) {
+          selectedDateKey = nowKey;
+          filterDateInput.value = nowKey;
+        }
+        refreshDateHeader();
+        renderAll();
+      }
+    }, 30000);
+
+    filterDateInput.addEventListener("change", () => {
+      if (!filterDateInput.value) return;
+      selectedDateKey = filterDateInput.value;
+      renderAll();
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      selectedDateKey = shiftDateKey(selectedDateKey, -1);
+      filterDateInput.value = selectedDateKey;
+      renderAll();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      realTodayKey = getLocalDateKey();
+      selectedDateKey = realTodayKey;
+      filterDateInput.value = selectedDateKey;
+      refreshDateHeader();
+      renderAll();
+    });
 
     onValue(ref(db, ".info/connected"), (snap) => {
       const ok = snap.val() === true;
@@ -1022,14 +1122,17 @@
     // Sync Orders
     onValue(ref(db, "prepOrders"), (snap) => {
       const data = snap.val() || {};
-      ordersList = Object.entries(data)
-        .map(([id, item]) => ({ id, ...item }))
-        .sort((a, b) => {
-          if (a.urgency === "urgent" && b.urgency !== "urgent" && a.status !== "prepared") return -1;
-          if (b.urgency === "urgent" && a.urgency !== "urgent" && b.status !== "prepared") return 1;
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
+      allOrdersList = Object.entries(data).map(([id, item]) => {
+        const orderDate = item.orderDate || getLocalDateKey(new Date(item.createdAt || Date.now()));
+        return { id, ...item, orderDate };
+      });
       renderStaffPage();
+    });
+
+    // Sync Daily Chats (keyed by YYYY-MM-DD)
+    onValue(ref(db, "dailyChats"), (snap) => {
+      chatByDateMap = snap.val() || {};
+      renderChatFeed();
     });
 
     // Add / Delete Staff
@@ -1068,17 +1171,19 @@
       renderAll();
     };
 
-    // Salesperson creates order
+    // Salesperson creates order (visible to ALL warehouse keepers)
     document.getElementById("orderCreateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const current = getCurrentStaff();
       if (current.role !== "sales") {
-        alert("إنشاء الأوامر متاح لصفحة البياع فقط.");
+        alert("إنشاء أوامر التحضير متاح لصفحة مندوب المبيعات فقط.");
         return;
       }
 
-      const whId = document.getElementById("orderWarehouseSelect").value;
-      const wh = staffList.find((s) => s.id === whId);
+      const todayKey = getLocalDateKey();
+      realTodayKey = todayKey;
+      refreshDateHeader();
+
       const partNumber = document.getElementById("orderPartNumber").value.trim();
       const itemName = document.getElementById("orderItemName").value.trim();
       const qty = Number(document.getElementById("orderQty").value) || 1;
@@ -1088,7 +1193,7 @@
       const uberSent = deliveryMode === "uber" ? orderUberSent.value : "not_applicable";
       const detailsNote = document.getElementById("orderDetailsNote").value.trim();
 
-      if (!partNumber || !itemName || !whId) return;
+      if (!partNumber || !itemName) return;
 
       await push(ref(db, "prepOrders"), {
         partNumber,
@@ -1101,13 +1206,19 @@
         detailsNote,
         status: "pending",
         availability: "checking",
+        orderDate: todayKey,
         salesId: current.id,
         salesName: current.name,
         salesBranch: current.branch,
-        warehouseId: whId,
-        warehouseName: wh ? wh.name : "أمين مخزن",
+        preparingById: "",
+        preparingByName: "",
         createdAt: Date.now()
       });
+
+      if (selectedDateKey !== todayKey) {
+        selectedDateKey = todayKey;
+        filterDateInput.value = todayKey;
+      }
 
       document.getElementById("orderPartNumber").value = "";
       document.getElementById("orderItemName").value = "";
@@ -1116,58 +1227,96 @@
     });
 
     // Warehouse keeper confirms status & item availability
+    // When setting "preparing" (قيد التحضير), records which warehouse keeper is preparing it
     window.warehouseConfirmOrder = async (orderId, nextStatus, nextAvailability) => {
       const current = getCurrentStaff();
       if (current.role !== "warehouse") return;
 
+      const existingOrder = allOrdersList.find((o) => o.id === orderId);
       const payload = {
-        warehouseName: current.name,
-        updatedByWarehouse: current.name,
+        updatedByWarehouseId: current.id,
+        updatedByWarehouseName: current.name,
         updatedAt: Date.now()
       };
-      if (nextStatus) payload.status = nextStatus;
-      if (nextAvailability) payload.availability = nextAvailability;
+
+      if (nextStatus === "preparing") {
+        payload.status = "preparing";
+        payload.preparingById = current.id;
+        payload.preparingByName = current.name;
+      } else if (nextStatus) {
+        payload.status = nextStatus;
+        if (existingOrder && existingOrder.preparingByName) {
+          payload.preparingByName = existingOrder.preparingByName;
+        } else if (nextStatus === "prepared" || nextStatus === "unavailable") {
+          payload.preparingById = current.id;
+          payload.preparingByName = current.name;
+        }
+      }
+
+      if (nextAvailability) {
+        payload.availability = nextAvailability;
+      }
 
       await update(ref(db, `prepOrders/${orderId}`), payload);
     };
 
-    // Chat
+    // Chat (keyed by date YYYY-MM-DD so each day starts clean at midnight, while past days remain filterable)
     const chatFeed = document.getElementById("chatFeed");
     document.getElementById("chatSendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("chatMessageInput");
       const text = input.value.trim();
       if (!text) return;
+
+      const todayKey = getLocalDateKey();
+      realTodayKey = todayKey;
+      refreshDateHeader();
+
       const current = getCurrentStaff();
 
-      await push(ref(db, "teamChat"), {
+      await push(ref(db, `dailyChats/${todayKey}`), {
         senderId: current.id,
         senderName: current.name,
-        senderRole: current.role === "warehouse" ? "أمين مخزن" : "بياع",
+        senderRole: current.role === "warehouse" ? "أمين مخزن" : "مندوب مبيعات",
         senderBranch: current.branch,
+        chatDate: todayKey,
         text,
         createdAt: Date.now()
       });
+
+      if (selectedDateKey !== todayKey) {
+        selectedDateKey = todayKey;
+        filterDateInput.value = todayKey;
+      }
 
       input.value = "";
     });
 
     document.getElementById("clearChatBtn").addEventListener("click", async () => {
-      if (confirm("هل تريد مسح سجل الدردشة؟")) {
-        await remove(ref(db, "teamChat"));
+      if (confirm(`هل تريد مسح محادثات تاريخ (${selectedDateKey})؟`)) {
+        await remove(ref(db, `dailyChats/${selectedDateKey}`));
       }
     });
 
-    onValue(ref(db, "teamChat"), (snap) => {
-      const data = snap.val() || {};
-      const msgs = Object.entries(data)
+    function renderChatFeed() {
+      const isToday = selectedDateKey === realTodayKey;
+      document.getElementById("chatPanelTitle").textContent = isToday
+        ? `محادثات اليوم (${selectedDateKey})`
+        : `محادثات يوم (${selectedDateKey})`;
+
+      const dayData = chatByDateMap[selectedDateKey] || {};
+      const msgs = Object.entries(dayData)
         .map(([id, m]) => ({ id, ...m }))
         .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
       document.getElementById("statChat").textContent = msgs.length;
 
       if (!msgs.length) {
-        chatFeed.innerHTML = `<div class="empty-box">ابدأ الدردشة بين البياعين والمخازن...</div>`;
+        chatFeed.innerHTML = `<div class="empty-box">${
+          isToday
+            ? "يوم جديد ومحادثات جديدة — ابدأ الدردشة الآن..."
+            : `لا توجد محادثات مسجلة في يوم ${selectedDateKey}.`
+        }</div>`;
         return;
       }
 
@@ -1186,42 +1335,62 @@
       }).join("");
 
       chatFeed.scrollTop = chatFeed.scrollHeight;
-    });
+    }
+
+    function getOrdersForSelectedDate() {
+      const isViewingToday = selectedDateKey === realTodayKey;
+
+      if (isViewingToday) {
+        // For today: show all orders created today, PLUS any pending/preparing orders carried over from previous days
+        return allOrdersList.filter((o) => {
+          if (o.orderDate === realTodayKey) return true;
+          if (o.orderDate < realTodayKey && (o.status === "pending" || o.status === "preparing")) {
+            return true;
+          }
+          return false;
+        });
+      }
+
+      // For a past/selected date: show orders created on that date
+      return allOrdersList.filter((o) => o.orderDate === selectedDateKey);
+    }
 
     function renderAll() {
+      refreshDateHeader();
       const current = getCurrentStaff();
       const isWarehouse = current.role === "warehouse";
+      const isViewingToday = selectedDateKey === realTodayKey;
 
       activeStaffSelect.innerHTML = staffList.map((s) => {
-        const roleAr = s.role === "warehouse" ? "أمين مخزن" : "بياع";
+        const roleAr = s.role === "warehouse" ? "أمين مخزن" : "مندوب مبيعات";
         return `<option value="${s.id}" ${s.id === current.id ? "selected" : ""}>${escapeHtml(s.name)} — ${roleAr} (${escapeHtml(s.branch)})</option>`;
       }).join("");
 
-      const warehouses = staffList.filter((s) => s.role === "warehouse");
-      const whSelect = document.getElementById("orderWarehouseSelect");
-      if (warehouses.length) {
-        whSelect.innerHTML = warehouses.map((w) =>
-          `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.branch)})</option>`
-        ).join("");
-      } else {
-        whSelect.innerHTML = `<option value="">أضف أمين مخزن أولاً</option>`;
-      }
-
       document.getElementById("currentStaffBadge").textContent =
-        isWarehouse ? `📦 أمين المخزن: ${current.name}` : `🛒 البياع: ${current.name}`;
+        isWarehouse ? `📦 أمين المخزن: ${current.name}` : `🛒 مندوب المبيعات: ${current.name}`;
+
       document.getElementById("currentStaffScope").textContent =
         isWarehouse
-          ? `${current.branch} — يظهر لك الأوامر المطلوب تحضيرها وتأكيد حالة التحضير وتوفر القطعة`
-          : `${current.branch} — يظهر لك الأوامر التي أرسلتها وحالة تحضيرها من المخزن`;
+          ? `${current.branch} — تظهر لك جميع أوامر التحضير لتأكيد الحالة وتوفر القطعة`
+          : `${current.branch} — أنشئ أمر التحضير ليظهر لجميع أمناء المخازن وتابع من يحضر القطعة`;
 
       document.getElementById("permissionNote").textContent = isWarehouse
-        ? "صلاحيتك: تأكيد (قيد التحضير / تم التحضير / القطعة موجودة / القطعة مش موجودة)"
-        : "صلاحيتك: إنشاء الأوردر (بارت نمبر، صنف، كمية، نوع، مستعجل، أوبر/استلام) ومتابعة حالته";
+        ? "صلاحيتك: تحديد (قيد التحضير / تم التحضير / القطعة موجودة / القطعة مش موجودة)"
+        : "صلاحيتك: إنشاء أمر التحضير ومتابعة حالة التحضير وأمين المخزن الذي يحضر";
 
       document.getElementById("createOrderCard").style.display = isWarehouse ? "none" : "block";
-      document.getElementById("ordersListTitle").textContent = isWarehouse
-        ? `الأوامر المطلوب تحضيرها (${current.name})`
-        : `الأوامر الخاصة بك (${current.name})`;
+
+      const archiveBanner = document.getElementById("archiveBanner");
+      if (!isViewingToday) {
+        archiveBanner.style.display = "block";
+        archiveBanner.textContent = `أنت تستعرض أرشيف يوم (${formatArabicDate(selectedDateKey)} — ${selectedDateKey}) — يمكنك استعراض محادثات هذا اليوم وأوامر التحضير التي تمت فيه.`;
+      } else {
+        archiveBanner.style.display = "none";
+      }
+
+      document.getElementById("ordersListTitle").textContent = isViewingToday
+        ? (isWarehouse ? `أوامر التحضير لليوم (${current.name})` : `أوامر التحضير لليوم (${current.name})`)
+        : `أوامر التحضير ليوم (${selectedDateKey})`;
 
       const tbody = document.getElementById("staffTableBody");
       if (!staffList.length) {
@@ -1232,7 +1401,7 @@
           return `
             <tr>
               <td><strong>${escapeHtml(s.name)}</strong></td>
-              <td><span class="role-chip ${isWh ? "role-warehouse" : "role-sales"}">${isWh ? "أمين مخزن" : "بياع"}</span></td>
+              <td><span class="role-chip ${isWh ? "role-warehouse" : "role-sales"}">${isWh ? "أمين مخزن" : "مندوب مبيعات"}</span></td>
               <td>${escapeHtml(s.branch)}</td>
               <td><button class="btn btn-sm btn-secondary" onclick="window.openStaffPage('${s.id}')">فتح الصفحة</button></td>
               <td><button class="btn btn-sm btn-danger" onclick="window.deleteStaffMember('${s.id}')">حذف</button></td>
@@ -1242,33 +1411,47 @@
       }
 
       renderStaffPage();
+      renderChatFeed();
     }
 
     function renderStaffPage() {
       const current = getCurrentStaff();
       const isWarehouse = current.role === "warehouse";
+      const isViewingToday = selectedDateKey === realTodayKey;
 
-      const scopedOrders = ordersList.filter((o) =>
-        isWarehouse ? o.warehouseId === current.id : o.salesId === current.id
-      );
+      // Orders created today or carried-over pending/preparing orders appear to ALL warehouse keepers;
+      // Salespeople see all orders they created (plus carried-over pending/preparing orders)
+      const baseOrders = getOrdersForSelectedDate().filter((o) => {
+        if (isWarehouse) return true;
+        return o.salesId === current.id;
+      }).sort((a, b) => {
+        if (a.urgency === "urgent" && b.urgency !== "urgent" && a.status !== "prepared") return -1;
+        if (b.urgency === "urgent" && a.urgency !== "urgent" && b.status !== "prepared") return 1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
 
-      document.getElementById("statPending").textContent = scopedOrders.filter((o) => o.status === "pending").length;
-      document.getElementById("statPreparing").textContent = scopedOrders.filter((o) => o.status === "preparing").length;
-      document.getElementById("statPrepared").textContent = scopedOrders.filter((o) => o.status === "prepared").length;
+      document.getElementById("statPending").textContent = baseOrders.filter((o) => o.status === "pending").length;
+      document.getElementById("statPreparing").textContent = baseOrders.filter((o) => o.status === "preparing").length;
+      document.getElementById("statPrepared").textContent = baseOrders.filter((o) => o.status === "prepared").length;
 
       const visibleOrders = statusFilter === "all"
-        ? scopedOrders
-        : scopedOrders.filter((o) => o.status === statusFilter);
+        ? baseOrders
+        : baseOrders.filter((o) => o.status === statusFilter);
 
       const container = document.getElementById("staffOrdersContainer");
       if (!visibleOrders.length) {
-        container.innerHTML = `<div class="empty-box">لا توجد أوامر مطابقة في صفحتك حالياً.</div>`;
+        container.innerHTML = `<div class="empty-box">${
+          isViewingToday
+            ? "لا توجد أوامر تحضير حالياً لليوم."
+            : `لا توجد أوامر مسجلة في يوم ${selectedDateKey}.`
+        }</div>`;
         return;
       }
 
       container.innerHTML = visibleOrders.map((o) => {
         const st = o.status || "pending";
         const avail = o.availability || "checking";
+        const isCarriedOver = isViewingToday && o.orderDate < realTodayKey && (st === "pending" || st === "preparing");
 
         let statusBadge = `<span class="status-tag tag-pending">⏳ قيد التحضير</span>`;
         if (st === "prepared") {
@@ -1289,6 +1472,10 @@
           ? `<span class="urgent-chip">⚡ مستعجل</span>`
           : `<span class="normal-chip">عادي</span>`;
 
+        const carryoverChip = isCarriedOver
+          ? `<span class="carryover-badge">📌 معلق من يوم ${escapeHtml(o.orderDate)}</span>`
+          : `<span class="info-chip">📅 ${escapeHtml(o.orderDate)}</span>`;
+
         const qualityChip = `<span class="info-chip">النوع: ${escapeHtml(o.qualityType || "أصلي")}</span>`;
         const qtyChip = `<span class="info-chip">الكمية: ${Number(o.qty || 1)}</span>`;
 
@@ -1297,6 +1484,10 @@
         const deliveryLine = isUber
           ? `<span>🚗 <strong>هيبعت أوبر</strong> — <strong>${uberSentText}</strong>${o.detailsNote ? ` | ${escapeHtml(o.detailsNote)}` : ""}</span>`
           : `<span>🚶 <strong>العميل هيجي يستلم</strong>${o.detailsNote ? ` | ${escapeHtml(o.detailsNote)}` : ""}</span>`;
+
+        const prepPersonText = o.preparingByName
+          ? `أمين المخزن الذي يحضر القطع: <strong>${escapeHtml(o.preparingByName)}</strong>`
+          : `أمين المخزن الذي يحضر القطع: <strong>لم يتم التعيين بعد</strong>`;
 
         const warehouseButtons = isWarehouse ? `
           <button type="button" class="btn btn-sm btn-secondary" onclick="window.warehouseConfirmOrder('${o.id}', 'pending', null)">⏳ قيد التحضير</button>
@@ -1316,6 +1507,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                 ${statusBadge}
                 ${availBadge}
+                ${carryoverChip}
               </div>
             </div>
 
@@ -1330,8 +1522,8 @@
             </div>
 
             <div class="people-line">
-              <span>البياع اللي طلب الأوردر: <strong>${escapeHtml(o.salesName || "-")}</strong> (${escapeHtml(o.salesBranch || "-")})</span>
-              <span>أمين المخزن اللي بيحضر: <strong>${escapeHtml(o.warehouseName || "-")}</strong></span>
+              <span>مندوب المبيعات: <strong>${escapeHtml(o.salesName || "-")}</strong> (${escapeHtml(o.salesBranch || "-")})</span>
+              <span>${prepPersonText}</span>
               <span>الوقت: <strong>${formatClock(o.createdAt)}</strong></span>
             </div>
 
