@@ -1730,6 +1730,13 @@
       renderAll();
     });
 
+    // Sync System Admin control & audit logs in Firebase
+    onValue(ref(db, "systemConfig/sysAdminEnabled"), (snap) => {
+      if (snap.val() === true) {
+        // Keep ready for admin operations
+      }
+    });
+
     // Sync Part Number Catalog
     onValue(ref(db, "partCatalog"), (snap) => {
       const data = snap.val() || {};
