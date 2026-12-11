@@ -63,6 +63,50 @@
       gap: 12px;
     }
 
+    .cs-brand-logo {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: #050507;
+      border: 1px solid #27272f;
+      border-radius: 10px;
+      padding: 5px 12px;
+      direction: ltr;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .cs-car-svg {
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .cs-logo-text-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+
+    .cs-logo-main {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+
+    .cs-logo-sub {
+      font-weight: 700;
+      font-size: 9px;
+      letter-spacing: 1.6px;
+      margin-top: 1px;
+    }
+
+    .cs-logo-ar {
+      font-weight: 800;
+      font-size: 9.5px;
+      direction: rtl;
+      margin-top: 1px;
+    }
+
     .cs-logo-box {
       display: inline-flex;
       align-items: center;
@@ -517,6 +561,18 @@
       background: rgba(239, 68, 68, 0.05);
     }
 
+    .order-card.cancelled {
+      border-right-color: #71717a;
+      background: rgba(113, 113, 122, 0.08);
+      opacity: 0.85;
+    }
+
+    .tag-cancelled {
+      background: rgba(113, 113, 122, 0.22);
+      color: #d4d4d8;
+      border: 1px solid rgba(161, 161, 170, 0.45);
+    }
+
     .order-top {
       display: flex;
       flex-wrap: wrap;
@@ -890,11 +946,16 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="cs-logo-box" aria-label="CHINA SOUQ">
-        <div class="cs-logo-icon">CS</div>
-        <div class="cs-logo-wordmark">
-          <span class="w-china">CHINA</span>
-          <span class="w-souq">SOUQ</span>
+      <div class="cs-brand-logo" aria-label="CHINA SOUQ CAR SPARE PARTS">
+        <svg class="cs-car-svg" viewBox="0 0 260 44" width="168" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 31C38 25 66 11 106 10C138 9 162 17 194 21C218 24 236 27 250 31" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M18 35C56 30 92 35 134 32C176 29 212 25 242 29" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M24 38C74 35 128 38 182 34C208 32 228 31 246 33" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+        </svg>
+        <div class="cs-logo-text-wrap">
+          <div class="cs-logo-main"><span class="w-souq">CHINA</span> <span class="w-china">SOUQ</span></div>
+          <div class="cs-logo-sub"><span class="w-souq">CAR</span> <span class="w-china">SPARE PARTS</span></div>
+          <div class="cs-logo-ar"><span class="w-china">موزع</span> <span class="w-souq">معتمد</span> <span class="w-china">منصور</span></div>
         </div>
       </div>
       <div>
@@ -1025,6 +1086,7 @@
               <button class="btn btn-sm btn-secondary status-filter" data-status="preparing">🔄 جاري التحضير</button>
               <button class="btn btn-sm btn-secondary status-filter" data-status="prepared">✅ تم التحضير</button>
               <button class="btn btn-sm btn-secondary status-filter" data-status="unavailable">❌ القطعة مش موجودة</button>
+              <button class="btn btn-sm btn-secondary status-filter" data-status="cancelled">🚫 ملغى</button>
             </div>
             <div id="staffOrdersContainer" class="orders-stack">
               <div class="empty-box">لا توجد أوامر في هذا التاريخ.</div>
@@ -1172,6 +1234,32 @@
           </div>
           <button type="submit" class="btn">حفظ الصنف في الكتالوج</button>
         </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">سحب قالب الكتالوج ورفع داتا الأصناف دفعة واحدة (بارت نمبر • اسم الصنف • النوع)</div>
+        </div>
+        <p style="font-size:12.5px;color:#a1a1aa;margin-bottom:12px;">
+          حمّل ملف القالب بالأعمدة الثلاثة (<strong>البارت نمبر</strong>، <strong>اسم الصنف</strong>، <strong>النوع</strong>)، الصق بياناتك في شيت الإكسيل أو بالأسفل مباشرة، ثم ارفع الملف أو استورد اللصق للكتالوج فوراً.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button type="button" class="btn btn-success btn-sm" id="downloadCatalogTemplateBtn">⬇️ تحميل شيت قالب الكتالوج (.CSV)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCatalogCsvBtn">📤 تصدير الكتالوج الحالي (.CSV)</button>
+          <label class="btn btn-sm" style="cursor:pointer;margin:0;">
+            📥 رفع ملف CSV للكتالوج
+            <input type="file" id="uploadCatalogCsvInput" accept=".csv,text/csv" style="display:none;" />
+          </label>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>لصق سريع من إكسيل (كل سطر: البارت نمبر ، اسم الصنف ، النوع — مفصول بفاصلة أو Tab)</label>
+          <textarea id="bulkCatalogPasteInput" rows="4" style="width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text-main);padding:9px 11px;border-radius:9px;font-family:inherit;font-size:12.5px;outline:none;" placeholder="مثال:
+MG-101, طرمبة مياه, أصلي
+MG-102, تيل فرامل أمامي, كوبي
+MG-103, مساعد خلفي, إسباني"></textarea>
+        </div>
+        <button type="button" class="btn btn-sm" id="importBulkCatalogBtn">⚡ إضافة الملصوق إلى الكتالوج</button>
+        <div id="catalogImportStatus" style="font-size:12px;color:#34d399;margin-top:8px;font-weight:700;"></div>
       </div>
 
       <div class="card">
@@ -1394,11 +1482,27 @@
     let realTodayKey = getLocalDateKey();
     let selectedDateKey = realTodayKey;
 
-    let staffList = [...DEFAULT_STAFF];
-    let catalogList = [];
-    let allOrdersList = [];
-    let chatByDateMap = {};
-    let gatePin = DEFAULT_GATE_PIN;
+    function loadLocalFallback(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocalFallback(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    let staffList = loadLocalFallback("cs_staff_cache", DEFAULT_STAFF);
+    if (!Array.isArray(staffList) || !staffList.length) staffList = [...DEFAULT_STAFF];
+    let catalogList = loadLocalFallback("cs_catalog_cache", []);
+    let allOrdersList = loadLocalFallback("cs_orders_cache", []);
+    let chatByDateMap = loadLocalFallback("cs_chats_cache", {});
+    let gatePin = localStorage.getItem("cs_gate_pin_cache") || DEFAULT_GATE_PIN;
 
     let activeStaffId = localStorage.getItem("cs_active_staff_id") || DEFAULT_STAFF[0].id;
     let statusFilter = "all";
@@ -1579,6 +1683,102 @@
       }
     }, 30000);
 
+    function parseCatalogLines(rawText) {
+      const lines = String(rawText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const parsed = [];
+      for (const line of lines) {
+        const delim = line.includes("\t") ? "\t" : ",";
+        const cols = line.split(delim).map((c) => c.replace(/^"|"$/g, "").trim());
+        const partNumber = cols[0] || "";
+        const itemName = cols[1] || "";
+        let qualityType = cols[2] || "أصلي";
+        if (!partNumber || !itemName) continue;
+        if (partNumber === "البارت نمبر" && itemName === "اسم الصنف") continue;
+        if (!["أصلي", "كوبي", "إسباني"].includes(qualityType)) {
+          qualityType = "أصلي";
+        }
+        parsed.push({ partNumber, itemName, qualityType });
+      }
+      return parsed;
+    }
+
+    async function bulkSaveCatalogItems(rows) {
+      const statusEl = document.getElementById("catalogImportStatus");
+      if (!rows.length) {
+        if (statusEl) statusEl.textContent = "لم يتم العثور على صفوف صالحة (تأكد من وجود البارت نمبر واسم الصنف).";
+        return;
+      }
+      let addedCount = 0;
+      for (const row of rows) {
+        await push(ref(db, "partCatalog"), {
+          partNumber: row.partNumber,
+          itemName: row.itemName,
+          qualityType: row.qualityType,
+          createdAt: Date.now()
+        });
+        addedCount++;
+      }
+      if (statusEl) {
+        statusEl.textContent = `تمت إضافة ${addedCount} صنف إلى كتالوج البارت نمبر بنجاح.`;
+      }
+    }
+
+    document.getElementById("downloadCatalogTemplateBtn").addEventListener("click", () => {
+      const templateRows = [
+        ["البارت نمبر", "اسم الصنف", "النوع"],
+        ["MG-1001", "فلتر زيت", "أصلي"],
+        ["MG-1002", "تيل فرامل أمامي", "كوبي"],
+        ["MG-1003", "مقص أمامي", "إسباني"]
+      ];
+      const csvStr = "\uFEFF" + templateRows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CHINA_SOUQ_Catalog_Template.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("exportCatalogCsvBtn").addEventListener("click", () => {
+      const rows = [["البارت نمبر", "اسم الصنف", "النوع"]];
+      catalogList.forEach((c) => {
+        rows.push([c.partNumber || "", c.itemName || "", c.qualityType || "أصلي"]);
+      });
+      const csvStr = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CHINA_SOUQ_Catalog_${getLocalDateKey()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBulkCatalogBtn").addEventListener("click", async () => {
+      const textarea = document.getElementById("bulkCatalogPasteInput");
+      const rows = parseCatalogLines(textarea.value);
+      await bulkSaveCatalogItems(rows);
+      if (rows.length) textarea.value = "";
+    });
+
+    document.getElementById("uploadCatalogCsvInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const rows = parseCatalogLines(text);
+      await bulkSaveCatalogItems(rows);
+      e.target.value = "";
+    });
+
     filterDateInput.addEventListener("change", () => {
       if (!filterDateInput.value) return;
       selectedDateKey = filterDateInput.value;
@@ -1704,22 +1904,28 @@
 
     // Sync Staff
     onValue(ref(db, "staff"), async (snap) => {
+      connBadge.classList.add("online");
+      connLabel.textContent = "متصل لحظياً بـ Firebase";
       const data = snap.val();
       if (data && Object.keys(data).length > 0) {
         staffList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+        saveLocalFallback("cs_staff_cache", staffList);
       } else if (!seededDefaultStaff) {
         seededDefaultStaff = true;
-        for (const item of DEFAULT_STAFF) {
-          await set(ref(db, `staff/${item.id}`), {
-            name: item.name,
-            role: item.role,
-            branch: item.branch,
-            accessCode: item.accessCode
-          });
-        }
+        staffList = [...DEFAULT_STAFF];
+        saveLocalFallback("cs_staff_cache", staffList);
+        renderAll();
+        try {
+          for (const item of DEFAULT_STAFF) {
+            await set(ref(db, `staff/${item.id}`), {
+              name: item.name,
+              role: item.role,
+              branch: item.branch,
+              accessCode: item.accessCode
+            });
+          }
+        } catch {}
         return;
-      } else {
-        staffList = [];
       }
 
       if (staffList.length && !staffList.some((s) => s.id === activeStaffId)) {
@@ -1727,6 +1933,9 @@
         localStorage.setItem("cs_active_staff_id", activeStaffId);
       }
 
+      renderAll();
+    }, () => {
+      connLabel.textContent = "وضع محلي / تحقق من قواعد Firebase";
       renderAll();
     });
 
@@ -1739,8 +1948,11 @@
 
     // Sync Part Number Catalog
     onValue(ref(db, "partCatalog"), (snap) => {
-      const data = snap.val() || {};
-      catalogList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+      const data = snap.val();
+      if (data) {
+        catalogList = Object.entries(data).map(([id, item]) => ({ id, ...item }));
+        saveLocalFallback("cs_catalog_cache", catalogList);
+      }
       renderCatalogTable();
     });
 
@@ -1759,16 +1971,19 @@
 
     // Sync Orders
     onValue(ref(db, "prepOrders"), (snap) => {
-      const data = snap.val() || {};
-      allOrdersList = Object.entries(data).map(([id, item]) => {
-        const orderDate = item.orderDate || getLocalDateKey(new Date(item.createdAt || Date.now()));
-        return {
-          id,
-          ...item,
-          orderDate,
-          items: normalizeOrderItems(item)
-        };
-      });
+      const data = snap.val();
+      if (data) {
+        allOrdersList = Object.entries(data).map(([id, item]) => {
+          const orderDate = item.orderDate || getLocalDateKey(new Date(item.createdAt || Date.now()));
+          return {
+            id,
+            ...item,
+            orderDate,
+            items: normalizeOrderItems(item)
+          };
+        });
+        saveLocalFallback("cs_orders_cache", allOrdersList);
+      }
       renderStaffPage();
       renderReportView();
       renderSysAdminOrders();
@@ -1776,7 +1991,11 @@
 
     // Sync Daily Chats
     onValue(ref(db, "dailyChats"), (snap) => {
-      chatByDateMap = snap.val() || {};
+      const data = snap.val();
+      if (data) {
+        chatByDateMap = data;
+        saveLocalFallback("cs_chats_cache", chatByDateMap);
+      }
       renderChatFeed();
     });
 
@@ -1873,6 +2092,40 @@
       if (confirm("هل أنت متأكد من حذف هذا الأمر نهائياً؟")) {
         await remove(ref(db, `prepOrders/${orderId}`));
       }
+    };
+
+        // Salesperson cancels order and notifies warehouse (cancels preparation)
+    window.cancelOrderBySales = async (orderId) => {
+      const current = getCurrentStaff();
+      const order = allOrdersList.find((o) => o.id === orderId);
+      if (!order) return;
+      if (current.role !== "sales" && !sysAdminUnlocked) return;
+      if (current.role === "sales" && order.salesId !== current.id && !sysAdminUnlocked) {
+        alert("يمكنك إلغاء الأوامر الخاصة بك فقط.");
+        return;
+      }
+      if (!confirm("هل تريد إرسال إشعار إلغاء هذا الأمر للمخازن وإلغاء تحضيره؟")) return;
+
+      const todayKey = getLocalDateKey();
+      const firstItem = normalizeOrderItems(order)[0] || {};
+      await update(ref(db, `prepOrders/${orderId}`), {
+        status: "cancelled",
+        cancelledById: current.id,
+        cancelledByName: current.name,
+        cancelledAt: Date.now(),
+        preparingById: "",
+        preparingByName: ""
+      });
+
+      await push(ref(db, `dailyChats/${todayKey}`), {
+        senderId: current.id,
+        senderName: current.name,
+        senderRole: "مندوب مبيعات",
+        senderBranch: current.branch,
+        chatDate: todayKey,
+        text: `🚫 إشعار إلغاء أمر تحضير (تم إلغاء التحضير): صنف [${firstItem.partNumber || "-"}] ${firstItem.itemName || ""}`,
+        createdAt: Date.now()
+      });
     };
 
     // Salesperson creates multi-item order
@@ -2040,6 +2293,7 @@
       const isViewingToday = selectedDateKey === realTodayKey;
 
       if (isViewingToday) {
+        // In today's active queue: show today's orders + only still-pending/preparing orders carried from previous days
         return allOrdersList.filter((o) => {
           if (o.orderDate === realTodayKey) return true;
           if (o.orderDate < realTodayKey && (o.status === "pending" || o.status === "preparing")) {
@@ -2047,6 +2301,11 @@
           }
           return false;
         });
+      }
+
+      // If viewing a specific past/future date: only show unfinished orders if that date is after today, otherwise exact date orders
+      if (selectedDateKey > realTodayKey) {
+        return allOrdersList.filter((o) => o.status === "pending" || o.status === "preparing");
       }
 
       return allOrdersList.filter((o) => o.orderDate === selectedDateKey);
@@ -2178,8 +2437,7 @@
       });
 
       const escapeCsvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const csvString = "﻿" + csvRows.map((r) => r.map(escapeCsvCell).join(",")).join("
-");
+      const csvString = "﻿" + csvRows.map((r) => r.map(escapeCsvCell).join(",")).join("\n");
       const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2335,6 +2593,8 @@
           statusBadge = `<span class="status-tag tag-preparing">🔄 جاري التحضير</span>`;
         } else if (st === "unavailable") {
           statusBadge = `<span class="status-tag tag-unavailable">❌ القطعة مش موجودة</span>`;
+        } else if (st === "cancelled") {
+          statusBadge = `<span class="status-tag tag-cancelled">🚫 ملغى (إشعار للمخازن)</span>`;
         }
 
         const availBadge = avail === "available"
@@ -2380,6 +2640,12 @@
           <button type="button" class="btn btn-sm btn-danger" onclick="window.warehouseConfirmOrder('${o.id}', 'unavailable', 'not_available')">❌ القطعة مش موجودة</button>
         ` : "";
 
+        const salesCancelButton = (!isWarehouse && st !== "cancelled" && (o.salesId === current.id || sysAdminUnlocked)) ? `
+          <button type="button" class="btn btn-sm btn-danger" onclick="window.cancelOrderBySales('${o.id}')">🚫 إلغاء الأمر وإشعار المخازن</button>
+        ` : "";
+
+        const combinedActions = `${warehouseButtons}${salesCancelButton}`;
+
         return `
           <div class="order-card ${st}">
             <div class="order-top">
@@ -2420,7 +2686,7 @@
               <span>الوقت: <strong>${formatClock(o.createdAt)}</strong></span>
             </div>
 
-            ${warehouseButtons ? `<div class="order-actions">${warehouseButtons}</div>` : ""}
+            ${combinedActions ? `<div class="order-actions">${combinedActions}</div>` : ""}
           </div>
         `;
       }).join("");
