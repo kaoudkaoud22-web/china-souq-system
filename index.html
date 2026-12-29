@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHINA SOUQ — التسعير والبحث الذكي 2027 (Firebase)</title>
+  <title>CHINA SOUQ — التسعير والبحث الذكي 2027 (Firebase + Excel)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS for real .xlsx Excel export & import -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-page: #111317;
@@ -200,6 +202,7 @@
       font-size: 13px;
       color: #34d399;
       min-height: 20px;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -208,15 +211,15 @@
     <header class="topbar">
       <div>
         <div class="title">CHINA SOUQ — تسعير الأصناف والموديلات المتقاربة (2027)</div>
-        <div class="subtitle">مربوط لحظياً بـ Firebase • تصنيف وترتيب بالموديل أو اسم الصنف أو كليهما • تصدير إكسيل مضمون</div>
+        <div class="subtitle">مربوط لحظياً بـ Firebase • تصدير واستيراد ملف Excel أصلي (.XLSX) • خط تمييز (hideline)</div>
       </div>
       <div class="actions-row">
         <span id="fbStatus" class="status-pill">جاري الاتصال بـ Firebase...</span>
-        <button class="btn btn-primary" id="downloadXlsBtn" type="button">📊 تحميل إكسيل (.XLS)</button>
+        <button class="btn btn-primary" id="downloadXlsxBtn" type="button">📊 تحميل إكسيل (.XLSX)</button>
         <button class="btn" id="downloadCsvBtn" type="button">⬇️ تحميل CSV</button>
         <label class="btn" style="cursor:pointer;margin:0;">
-          📥 رفع CSV لـ Firebase
-          <input type="file" id="uploadCsvInput" accept=".csv,text/csv" style="display:none;" />
+          📥 رفع Excel / CSV لـ Firebase
+          <input type="file" id="uploadFileInput" accept=".xlsx,.xls,.csv,text/csv" style="display:none;" />
         </label>
         <button class="btn" id="resetSelectionBtn" type="button">إلغاء التحديد</button>
       </div>
@@ -333,9 +336,10 @@
     const thClient = document.getElementById("thClient");
     const thTrade = document.getElementById("thTrade");
 
-    function showToast(msg) {
+    function showToast(msg, isErr = false) {
+      toastMsg.style.color = isErr ? "#f87171" : "#34d399";
       toastMsg.textContent = msg;
-      setTimeout(() => { if (toastMsg.textContent === msg) toastMsg.textContent = ""; }, 4000);
+      setTimeout(() => { if (toastMsg.textContent === msg) toastMsg.textContent = ""; }, 4500);
     }
 
     onValue(ref(db, ".info/connected"), (snap) => {
@@ -369,8 +373,12 @@
         try {
           await set(pricingRef, null);
           for (const it of DEFAULT_ITEMS) await push(pricingRef, it);
-        } catch {}
+        } catch (err) {
+          showToast("تأكد من صلاحيات الكتابة في Firebase Rules للمسار pricingCatalog2027.", true);
+        }
       }
+    }, (err) => {
+      showToast("تعذرت القراءة من Firebase — راجع تبويب Rules.", true);
     });
 
     function normalizeText(s) {
@@ -419,7 +427,6 @@
           if (q && b.score !== a.score) return b.score - a.score;
           return normalizeText(a.name).localeCompare(normalizeText(b.name), "ar") || a.clientPrice - b.clientPrice;
         }
-        // model_and_name (default)
         if (q && b.score !== a.score) return b.score - a.score;
         const mCmp = normalizeText(a.model).localeCompare(normalizeText(b.model), "ar");
         if (mCmp !== 0) return mCmp;
@@ -466,40 +473,32 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    document.getElementById("downloadXlsBtn").addEventListener("click", () => {
+    // Native Excel (.XLSX) download using SheetJS
+    document.getElementById("downloadXlsxBtn").addEventListener("click", () => {
       const data = currentFilteredList.length ? currentFilteredList : ITEMS;
-      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const rowsHtml = data.map((it) => `
-        <tr>
-          <td>${esc(it.part)}</td>
-          <td>${esc(it.name)}</td>
-          <td>${esc(it.model)}</td>
-          <td>${esc(it.type)}</td>
-          <td>${it.clientPrice}</td>
-          <td>${it.tradePrice}</td>
-          <td>${it.m}</td>
-          <td>${it.s}</td>
-          <td>${it.w}</td>
-          <td>${it.m + it.s + it.w}</td>
-        </tr>
-      `).join("");
-      const xlsHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="utf-8" /></head>
-        <body dir="rtl">
-          <table border="1">
-            <thead>
-              <tr>
-                <th>البارت نمبر</th><th>اسم الصنف</th><th>الموديل</th><th>النوع</th>
-                <th>سعر العميل</th><th>سعر تجاري</th><th>المقطم 2027</th><th>صقر 2027</th><th>الواحة 2027</th><th>الإجمالي</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </body></html>`;
-      const blob = new Blob(["﻿" + xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      triggerDownload(blob, "CHINA_SOUQ_Pricing_2027.xls");
-      showToast("تم تنزيل ملف الإكسيل (.XLS) بنجاح.");
+      if (typeof XLSX === "undefined") {
+        showToast("تعذر تحميل مكتبة الإكسيل — سيتم تحميل CSV بدلاً منه.", true);
+        document.getElementById("downloadCsvBtn").click();
+        return;
+      }
+      const sheetRows = data.map((it) => ({
+        "البارت نمبر": it.part,
+        "اسم الصنف": it.name,
+        "الموديل": it.model,
+        "النوع": it.type,
+        "سعر العميل": Number(it.clientPrice || 0),
+        "سعر تجاري": Number(it.tradePrice || 0),
+        "المقطم 2027": Number(it.m || 0),
+        "صقر 2027": Number(it.s || 0),
+        "الواحة 2027": Number(it.w || 0),
+        "الإجمالي": Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0)
+      }));
+      const ws = XLSX.utils.json_to_sheet(sheetRows);
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, "التسعير 2027");
+      XLSX.writeFile(wb, "CHINA_SOUQ_Pricing_2027.xlsx");
+      showToast("تم تنزيل ملف Excel أصلي (.XLSX) بنجاح.");
     });
 
     document.getElementById("downloadCsvBtn").addEventListener("click", () => {
@@ -513,29 +512,51 @@
       showToast("تم تنزيل ملف CSV بنجاح.");
     });
 
-    document.getElementById("uploadCsvInput").addEventListener("change", async (e) => {
+    // Import Excel (.xlsx/.xls) or CSV straight into Firebase
+    document.getElementById("uploadFileInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const text = await file.text();
-      const lines = text.split(/?
+      let parsed = [];
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+      if ((ext === "xlsx" || ext === "xls") && typeof XLSX !== "undefined") {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+        parsed = jsonRows.map((r) => ({
+          part: String(r["البارت نمبر"] ?? r["part"] ?? "").trim(),
+          name: String(r["اسم الصنف"] ?? r["name"] ?? "").trim(),
+          model: String(r["الموديل"] ?? r["model"] ?? "عام").trim(),
+          type: String(r["النوع"] ?? r["type"] ?? "أصلي").trim(),
+          clientPrice: Number(r["سعر العميل"] ?? r["clientPrice"] ?? 0) || 0,
+          tradePrice: Number(r["سعر تجاري"] ?? r["tradePrice"] ?? 0) || 0,
+          m: Number(r["المقطم 2027"] ?? r["m"] ?? 0) || 0,
+          s: Number(r["صقر 2027"] ?? r["s"] ?? 0) || 0,
+          w: Number(r["الواحة 2027"] ?? r["w"] ?? 0) || 0
+        })).filter((it) => it.part && it.name);
+      } else {
+        const text = await file.text();
+        const lines = text.split(/?
 /).map((l) => l.trim()).filter(Boolean);
-      const parsed = [];
-      for (const line of lines) {
-        const delim = line.includes("	") ? "	" : ",";
-        const c = line.split(delim).map((x) => x.replace(/^"|"$/g, "").trim());
-        if (!c[0] || !c[1] || (c[0] === "البارت نمبر" && c[1] === "اسم الصنف")) continue;
-        parsed.push({
-          part: c[0],
-          name: c[1],
-          model: c[2] || "عام",
-          type: c[3] || "أصلي",
-          clientPrice: Number(String(c[4] || 0).replace(/[^0-9.]/g, "")) || 0,
-          tradePrice: Number(String(c[5] || 0).replace(/[^0-9.]/g, "")) || 0,
-          m: Number(c[6] || 0) || 0,
-          s: Number(c[7] || 0) || 0,
-          w: Number(c[8] || 0) || 0
-        });
+        for (const line of lines) {
+          const delim = line.includes("	") ? "	" : ",";
+          const c = line.split(delim).map((x) => x.replace(/^"|"$/g, "").trim());
+          if (!c[0] || !c[1] || (c[0] === "البارت نمبر" && c[1] === "اسم الصنف")) continue;
+          parsed.push({
+            part: c[0],
+            name: c[1],
+            model: c[2] || "عام",
+            type: c[3] || "أصلي",
+            clientPrice: Number(String(c[4] || 0).replace(/[^0-9.]/g, "")) || 0,
+            tradePrice: Number(String(c[5] || 0).replace(/[^0-9.]/g, "")) || 0,
+            m: Number(c[6] || 0) || 0,
+            s: Number(c[7] || 0) || 0,
+            w: Number(c[8] || 0) || 0
+          });
+        }
       }
+
       if (parsed.length) {
         ITEMS = parsed;
         selectedPart = null;
@@ -543,10 +564,12 @@
         try {
           await set(pricingRef, null);
           for (const it of parsed) await push(pricingRef, it);
-          showToast(`تم رفع ${parsed.length} صنف ومزامنتها مع Firebase.`);
+          showToast(`تم رفع ${parsed.length} صنف ومزامنتها لحظياً مع Firebase.`);
         } catch {
-          showToast("تم التحديث محلياً؛ تحقق من صلاحيات الكتابة في Firebase.");
+          showToast("تم التحديث في الشاشة؛ لكن الكتابة في Firebase مرفوضة (راجع Rules).", true);
         }
+      } else {
+        showToast("لم يتم العثور على صفوف صالحة داخل الملف.", true);
       }
       e.target.value = "";
     });
