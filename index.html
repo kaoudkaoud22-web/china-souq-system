@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHINA SOUQ — التسعير والبحث الذكي 2027</title>
+  <title>CHINA SOUQ — التسعير والبحث الذكي 2027 (Firebase)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap { max-width: 1420px; margin: 0 auto; }
+    .wrap { max-width: 1440px; margin: 0 auto; }
 
     .topbar {
       background: var(--bg-surface);
@@ -54,6 +54,25 @@
     .title { font-size: 19px; font-weight: 800; }
     .subtitle { font-size: 13px; color: var(--text-muted); }
 
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .status-pill.online {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
     .controls {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -61,17 +80,12 @@
       padding: 14px 16px;
       margin-bottom: 14px;
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr 1fr 1.3fr;
       gap: 12px;
     }
 
-    @media (max-width: 960px) {
-      .controls { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .controls { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } }
 
     label {
       display: block;
@@ -163,7 +177,7 @@
     .price-client { color: var(--ok); font-weight: 800; }
     .price-trade { color: var(--trade); font-weight: 800; }
 
-    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn {
       background: var(--bg-card);
@@ -178,32 +192,43 @@
     }
 
     .btn:hover { border-color: var(--row-selected-line); }
+    .btn-primary { background: #059669; border-color: #059669; color: #fff; }
+    .btn-primary:hover { background: #047857; }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #34d399;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="topbar">
       <div>
-        <div class="title">CHINA SOUQ — تسعير الأصناف والموديلات المتشابهة (2027)</div>
-        <div class="subtitle">سعر العميل + السعر التجاري + رصيد الفروع مع خط تمييز (hideline) على الصف المختار</div>
+        <div class="title">CHINA SOUQ — تسعير الأصناف والموديلات المتقاربة (2027)</div>
+        <div class="subtitle">مربوط لحظياً بـ Firebase • تصنيف وترتيب بالموديل أو اسم الصنف أو كليهما • تصدير إكسيل مضمون</div>
       </div>
       <div class="actions-row">
-        <button class="btn" id="downloadCsvBtn" type="button">⬇️ تحميل شيت التسعير (.CSV)</button>
+        <span id="fbStatus" class="status-pill">جاري الاتصال بـ Firebase...</span>
+        <button class="btn btn-primary" id="downloadXlsBtn" type="button">📊 تحميل إكسيل (.XLS)</button>
+        <button class="btn" id="downloadCsvBtn" type="button">⬇️ تحميل CSV</button>
         <label class="btn" style="cursor:pointer;margin:0;">
-          📥 رفع CSV
+          📥 رفع CSV لـ Firebase
           <input type="file" id="uploadCsvInput" accept=".csv,text/csv" style="display:none;" />
         </label>
-        <button class="btn" id="resetSelectionBtn" type="button">إلغاء تحديد الصف</button>
+        <button class="btn" id="resetSelectionBtn" type="button">إلغاء التحديد</button>
       </div>
     </header>
 
     <section class="controls">
       <div>
-        <label for="searchInput">بحث بالاسم أو البارت نمبر أو الموديل</label>
+        <label for="searchInput">بحث بالاسم أو البارت نمبر أو الموديل (يظهر المتقارب)</label>
         <input id="searchInput" type="text" placeholder="مثال: فلتر زيت، تيل، مقص، MG ZS..." autocomplete="off" />
       </div>
       <div>
-        <label for="typeFilter">النوع</label>
+        <label for="typeFilter">تصنيف النوع</label>
         <select id="typeFilter">
           <option value="all">الكل (أصلي / كوبي / إسباني)</option>
           <option value="أصلي">أصلي</option>
@@ -212,18 +237,19 @@
         </select>
       </div>
       <div>
-        <label for="priceViewMode">إبراز السعر للبياع</label>
+        <label for="priceViewMode">إظهار السعر</label>
         <select id="priceViewMode">
-          <option value="both">عرض سعر العميل والتجاري معاً</option>
-          <option value="client">تركيز: سعر العميل</option>
-          <option value="trade">تركيز: السعر التجاري</option>
+          <option value="both">سعر العميل + التجاري</option>
+          <option value="client">سعر العميل فقط</option>
+          <option value="trade">السعر التجاري فقط</option>
         </select>
       </div>
       <div>
-        <label for="sortSelect">ترتيب النتائج</label>
+        <label for="sortSelect">ترتيب وتصنيف الأصناف</label>
         <select id="sortSelect">
-          <option value="similarity">الأقرب بالاسم أولاً</option>
-          <option value="model">الموديلات المتشابهة</option>
+          <option value="model_and_name">بالموديل واسم الصنف المتقارب (موصى به)</option>
+          <option value="model_only">بالموديلات المتقاربة فقط</option>
+          <option value="name_only">باسم الصنف المتقارب فقط</option>
           <option value="client_asc">سعر العميل: الأقل للأعلى</option>
           <option value="trade_asc">السعر التجاري: الأقل للأعلى</option>
         </select>
@@ -254,10 +280,29 @@
         <tbody id="rowsBody"></tbody>
       </table>
     </div>
+    <div id="toastMsg" class="toast"></div>
   </div>
 
-  <script>
-    let ITEMS = [
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3tnYje7S4-nduAImSCMa4_NTLFpt09ts",
+      authDomain: "china-souq-live.firebaseapp.com",
+      databaseURL: "https://china-souq-live-default-rtdb.firebaseio.com",
+      projectId: "china-souq-live",
+      storageBucket: "china-souq-live.firebasestorage.app",
+      messagingSenderId: "107918806792",
+      appId: "1:107918806792:web:9347d083bf475d988be6bd",
+      measurementId: "G-CWTPC6S588"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const pricingRef = ref(db, "pricingCatalog2027");
+
+    const DEFAULT_ITEMS = [
       { part: "MG-ZS-101", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "أصلي", clientPrice: 650, tradePrice: 540, m: 14, s: 8, w: 10 },
       { part: "MG-ZS-101C", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "كوبي", clientPrice: 320, tradePrice: 250, m: 25, s: 12, w: 18 },
       { part: "MG-ZS-101S", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "إسباني", clientPrice: 470, tradePrice: 390, m: 9, s: 5, w: 6 },
@@ -271,8 +316,13 @@
       { part: "MG-RX5-410C", name: "طرمبة مياه", model: "MG RX5 2025", type: "كوبي", clientPrice: 1950, tradePrice: 1600, m: 12, s: 6, w: 9 }
     ];
 
+    let ITEMS = [...DEFAULT_ITEMS];
     let selectedPart = null;
+    let currentFilteredList = [];
+    let seededOnce = false;
 
+    const fbStatus = document.getElementById("fbStatus");
+    const toastMsg = document.getElementById("toastMsg");
     const searchInput = document.getElementById("searchInput");
     const typeFilter = document.getElementById("typeFilter");
     const priceViewMode = document.getElementById("priceViewMode");
@@ -280,18 +330,70 @@
     const rowsBody = document.getElementById("rowsBody");
     const countLabel = document.getElementById("countLabel");
     const selectedLabel = document.getElementById("selectedLabel");
-    const resetSelectionBtn = document.getElementById("resetSelectionBtn");
     const thClient = document.getElementById("thClient");
     const thTrade = document.getElementById("thTrade");
 
-    function scoreItem(it, q) {
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      setTimeout(() => { if (toastMsg.textContent === msg) toastMsg.textContent = ""; }, 4000);
+    }
+
+    onValue(ref(db, ".info/connected"), (snap) => {
+      const ok = snap.val() === true;
+      fbStatus.classList.toggle("online", ok);
+      fbStatus.textContent = ok ? "متصل بـ Firebase" : "غير متصل بـ Firebase";
+    });
+
+    onValue(pricingRef, async (snap) => {
+      const val = snap.val();
+      if (val && typeof val === "object") {
+        const list = Object.values(val).map((it) => ({
+          part: it.part || it.partNumber || "-",
+          name: it.name || it.itemName || "-",
+          model: it.model || "عام",
+          type: it.type || it.qualityType || "أصلي",
+          clientPrice: Number(it.clientPrice ?? it.price ?? 0) || 0,
+          tradePrice: Number(it.tradePrice ?? 0) || 0,
+          m: Number(it.m ?? it.mokattam2027 ?? 0) || 0,
+          s: Number(it.s ?? it.saqr2027 ?? 0) || 0,
+          w: Number(it.w ?? it.waha2027 ?? 0) || 0
+        }));
+        if (list.length) {
+          ITEMS = list;
+          render();
+          return;
+        }
+      }
+      if (!seededOnce) {
+        seededOnce = true;
+        try {
+          await set(pricingRef, null);
+          for (const it of DEFAULT_ITEMS) await push(pricingRef, it);
+        } catch {}
+      }
+    });
+
+    function normalizeText(s) {
+      return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+    }
+
+    function similarityScore(it, q) {
       if (!q) return 1;
-      const ql = q.toLowerCase();
-      let s = 0;
-      if (it.name.toLowerCase().includes(ql)) s += 40;
-      if (it.part.toLowerCase().includes(ql)) s += 35;
-      if (it.model.toLowerCase().includes(ql)) s += 25;
-      return s;
+      const nq = normalizeText(q);
+      const tokens = nq.split(/\s+/).filter(Boolean);
+      const name = normalizeText(it.name);
+      const model = normalizeText(it.model);
+      const part = normalizeText(it.part);
+      let score = 0;
+      if (name.includes(nq)) score += 50;
+      if (model.includes(nq)) score += 45;
+      if (part.includes(nq)) score += 40;
+      for (const t of tokens) {
+        if (name.includes(t)) score += 20;
+        if (model.includes(t)) score += 18;
+        if (part.includes(t)) score += 15;
+      }
+      return score;
     }
 
     function render() {
@@ -304,24 +406,37 @@
       thTrade.style.display = mode === "client" ? "none" : "";
 
       const list = ITEMS
-        .map(it => ({ ...it, total: it.m + it.s + it.w, score: scoreItem(it, q) }))
-        .filter(it => (t === "all" || it.type === t) && (!q || it.score > 0));
+        .map((it) => ({ ...it, total: it.m + it.s + it.w, score: similarityScore(it, q) }))
+        .filter((it) => (t === "all" || it.type === t) && (!q || it.score > 0));
 
       list.sort((a, b) => {
         if (sort === "client_asc") return a.clientPrice - b.clientPrice;
         if (sort === "trade_asc") return a.tradePrice - b.tradePrice;
-        if (sort === "model") return a.model.localeCompare(b.model, "ar") || a.name.localeCompare(b.name, "ar");
-        return b.score - a.score || a.name.localeCompare(b.name, "ar") || a.clientPrice - b.clientPrice;
+        if (sort === "model_only") {
+          return normalizeText(a.model).localeCompare(normalizeText(b.model), "ar") || a.clientPrice - b.clientPrice;
+        }
+        if (sort === "name_only") {
+          if (q && b.score !== a.score) return b.score - a.score;
+          return normalizeText(a.name).localeCompare(normalizeText(b.name), "ar") || a.clientPrice - b.clientPrice;
+        }
+        // model_and_name (default)
+        if (q && b.score !== a.score) return b.score - a.score;
+        const mCmp = normalizeText(a.model).localeCompare(normalizeText(b.model), "ar");
+        if (mCmp !== 0) return mCmp;
+        const nCmp = normalizeText(a.name).localeCompare(normalizeText(b.name), "ar");
+        if (nCmp !== 0) return nCmp;
+        return a.clientPrice - b.clientPrice;
       });
 
+      currentFilteredList = list;
       countLabel.textContent = `عدد الأصناف الظاهرة: ${list.length}`;
 
-      const chosen = ITEMS.find(x => x.part === selectedPart);
+      const chosen = ITEMS.find((x) => x.part === selectedPart);
       selectedLabel.textContent = chosen
         ? `الصف المختار: ${chosen.part} — ${chosen.name} (${chosen.type}) | عميل: ${chosen.clientPrice.toLocaleString("ar-EG")} ج.م | تجاري: ${chosen.tradePrice.toLocaleString("ar-EG")} ج.م`
         : "الصف المختار: اضغط على أي صف لإبراز خط التحديد";
 
-      rowsBody.innerHTML = list.map(it => {
+      rowsBody.innerHTML = list.map((it) => {
         const isSel = it.part === selectedPart;
         return `
           <tr class="${isSel ? "is-selected" : ""}" data-part="${it.part}">
@@ -340,30 +455,62 @@
       }).join("");
     }
 
-    rowsBody.addEventListener("click", (e) => {
-      const tr = e.target.closest("tr[data-part]");
-      if (!tr) return;
-      selectedPart = tr.dataset.part;
-      render();
-    });
-
-    resetSelectionBtn.addEventListener("click", () => {
-      selectedPart = null;
-      render();
-    });
-
-    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
-      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "المقطم 2027", "صقر 2027", "الواحة 2027"];
-      const lines = [header, ...ITEMS.map(it => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.m, it.s, it.w])];
-      const csv = "﻿" + lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
-");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "CHINA_SOUQ_Pricing_2027.csv";
+      a.download = filename;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById("downloadXlsBtn").addEventListener("click", () => {
+      const data = currentFilteredList.length ? currentFilteredList : ITEMS;
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const rowsHtml = data.map((it) => `
+        <tr>
+          <td>${esc(it.part)}</td>
+          <td>${esc(it.name)}</td>
+          <td>${esc(it.model)}</td>
+          <td>${esc(it.type)}</td>
+          <td>${it.clientPrice}</td>
+          <td>${it.tradePrice}</td>
+          <td>${it.m}</td>
+          <td>${it.s}</td>
+          <td>${it.w}</td>
+          <td>${it.m + it.s + it.w}</td>
+        </tr>
+      `).join("");
+      const xlsHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8" /></head>
+        <body dir="rtl">
+          <table border="1">
+            <thead>
+              <tr>
+                <th>البارت نمبر</th><th>اسم الصنف</th><th>الموديل</th><th>النوع</th>
+                <th>سعر العميل</th><th>سعر تجاري</th><th>المقطم 2027</th><th>صقر 2027</th><th>الواحة 2027</th><th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </body></html>`;
+      const blob = new Blob(["﻿" + xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      triggerDownload(blob, "CHINA_SOUQ_Pricing_2027.xls");
+      showToast("تم تنزيل ملف الإكسيل (.XLS) بنجاح.");
+    });
+
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
+      const data = currentFilteredList.length ? currentFilteredList : ITEMS;
+      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "المقطم 2027", "صقر 2027", "الواحة 2027"];
+      const lines = [header, ...data.map((it) => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.m, it.s, it.w])];
+      const csv = "﻿" + lines.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "CHINA_SOUQ_Pricing_2027.csv");
+      showToast("تم تنزيل ملف CSV بنجاح.");
     });
 
     document.getElementById("uploadCsvInput").addEventListener("change", async (e) => {
@@ -371,11 +518,11 @@
       if (!file) return;
       const text = await file.text();
       const lines = text.split(/?
-/).map(l => l.trim()).filter(Boolean);
+/).map((l) => l.trim()).filter(Boolean);
       const parsed = [];
       for (const line of lines) {
         const delim = line.includes("	") ? "	" : ",";
-        const c = line.split(delim).map(x => x.replace(/^"|"$/g, "").trim());
+        const c = line.split(delim).map((x) => x.replace(/^"|"$/g, "").trim());
         if (!c[0] || !c[1] || (c[0] === "البارت نمبر" && c[1] === "اسم الصنف")) continue;
         parsed.push({
           part: c[0],
@@ -393,8 +540,27 @@
         ITEMS = parsed;
         selectedPart = null;
         render();
+        try {
+          await set(pricingRef, null);
+          for (const it of parsed) await push(pricingRef, it);
+          showToast(`تم رفع ${parsed.length} صنف ومزامنتها مع Firebase.`);
+        } catch {
+          showToast("تم التحديث محلياً؛ تحقق من صلاحيات الكتابة في Firebase.");
+        }
       }
       e.target.value = "";
+    });
+
+    rowsBody.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-part]");
+      if (!tr) return;
+      selectedPart = tr.dataset.part;
+      render();
+    });
+
+    document.getElementById("resetSelectionBtn").addEventListener("click", () => {
+      selectedPart = null;
+      render();
     });
 
     searchInput.addEventListener("input", render);
