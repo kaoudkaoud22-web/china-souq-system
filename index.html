@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHINA SOUQ — التسعير والبحث الذكي 2027 (Firebase + Excel)</title>
+  <title>CHINA SOUQ — التسعير والبحث الذكي 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- SheetJS for real .xlsx Excel export & import -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-page: #111317;
@@ -64,15 +62,21 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      background: rgba(251, 191, 36, 0.14);
-      color: #fbbf24;
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(166, 176, 191, 0.14);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
     }
 
     .status-pill.online {
       background: rgba(52, 211, 153, 0.14);
       color: #34d399;
       border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .status-pill.warn {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.35);
     }
 
     .controls {
@@ -211,15 +215,15 @@
     <header class="topbar">
       <div>
         <div class="title">CHINA SOUQ — تسعير الأصناف والموديلات المتقاربة (2027)</div>
-        <div class="subtitle">مربوط لحظياً بـ Firebase • تصدير واستيراد ملف Excel أصلي (.XLSX) • خط تمييز (hideline)</div>
+        <div class="subtitle">يعمل فوراً حتى لو Firebase بطيء • تصدير CSV مضمون • خط تمييز (hideline) على الصف المختار</div>
       </div>
       <div class="actions-row">
-        <span id="fbStatus" class="status-pill">جاري الاتصال بـ Firebase...</span>
-        <button class="btn btn-primary" id="downloadXlsxBtn" type="button">📊 تحميل إكسيل (.XLSX)</button>
-        <button class="btn" id="downloadCsvBtn" type="button">⬇️ تحميل CSV</button>
+        <span id="fbStatus" class="status-pill warn">وضع محلي / جاري الربط...</span>
+        <button class="btn btn-primary" id="downloadCsvBtn" type="button">⬇️ تحميل CSV</button>
+        <button class="btn" id="syncFirebaseBtn" type="button">☁️ مزامنة مع Firebase</button>
         <label class="btn" style="cursor:pointer;margin:0;">
-          📥 رفع Excel / CSV لـ Firebase
-          <input type="file" id="uploadFileInput" accept=".xlsx,.xls,.csv,text/csv" style="display:none;" />
+          📥 رفع CSV
+          <input type="file" id="uploadCsvInput" accept=".csv,text/csv" style="display:none;" />
         </label>
         <button class="btn" id="resetSelectionBtn" type="button">إلغاء التحديد</button>
       </div>
@@ -286,43 +290,12 @@
     <div id="toastMsg" class="toast"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set, push } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA3tnYje7S4-nduAImSCMa4_NTLFpt09ts",
-      authDomain: "china-souq-live.firebaseapp.com",
-      databaseURL: "https://china-souq-live-default-rtdb.firebaseio.com",
-      projectId: "china-souq-live",
-      storageBucket: "china-souq-live.firebasestorage.app",
-      messagingSenderId: "107918806792",
-      appId: "1:107918806792:web:9347d083bf475d988be6bd",
-      measurementId: "G-CWTPC6S588"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const pricingRef = ref(db, "pricingCatalog2027");
-
-    const DEFAULT_ITEMS = [
-      { part: "MG-ZS-101", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "أصلي", clientPrice: 650, tradePrice: 540, m: 14, s: 8, w: 10 },
-      { part: "MG-ZS-101C", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "كوبي", clientPrice: 320, tradePrice: 250, m: 25, s: 12, w: 18 },
-      { part: "MG-ZS-101S", name: "فلتر زيت محرك", model: "MG ZS 2024", type: "إسباني", clientPrice: 470, tradePrice: 390, m: 9, s: 5, w: 6 },
-      { part: "MG-HS-204", name: "تيل فرامل أمامي", model: "MG HS 2025", type: "أصلي", clientPrice: 2450, tradePrice: 2050, m: 6, s: 4, w: 7 },
-      { part: "MG-HS-204C", name: "تيل فرامل أمامي", model: "MG HS 2025", type: "كوبي", clientPrice: 1150, tradePrice: 920, m: 18, s: 10, w: 11 },
-      { part: "MG-HS-204S", name: "تيل فرامل أمامي", model: "MG HS 2025", type: "إسباني", clientPrice: 1680, tradePrice: 1390, m: 7, s: 3, w: 5 },
-      { part: "MG-5-309", name: "مقص أمامي يمين", model: "MG 5 2024", type: "أصلي", clientPrice: 3900, tradePrice: 3250, m: 4, s: 2, w: 3 },
-      { part: "MG-5-309C", name: "مقص أمامي يمين", model: "MG 5 2024", type: "كوبي", clientPrice: 1850, tradePrice: 1500, m: 11, s: 7, w: 8 },
-      { part: "MG-5-309S", name: "مقص أمامي يمين", model: "MG 5 2024", type: "إسباني", clientPrice: 2550, tradePrice: 2100, m: 5, s: 4, w: 2 },
-      { part: "MG-RX5-410", name: "طرمبة مياه", model: "MG RX5 2025", type: "أصلي", clientPrice: 4200, tradePrice: 3500, m: 3, s: 5, w: 4 },
-      { part: "MG-RX5-410C", name: "طرمبة مياه", model: "MG RX5 2025", type: "كوبي", clientPrice: 1950, tradePrice: 1600, m: 12, s: 6, w: 9 }
-    ];
-
+  <script>
+    const DEFAULT_ITEMS = [{"part": "MG-ZS-101", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "أصلي", "clientPrice": 650, "tradePrice": 540, "m": 14, "s": 8, "w": 10}, {"part": "MG-ZS-101C", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "كوبي", "clientPrice": 320, "tradePrice": 250, "m": 25, "s": 12, "w": 18}, {"part": "MG-ZS-101S", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "إسباني", "clientPrice": 470, "tradePrice": 390, "m": 9, "s": 5, "w": 6}, {"part": "MG-HS-204", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "أصلي", "clientPrice": 2450, "tradePrice": 2050, "m": 6, "s": 4, "w": 7}, {"part": "MG-HS-204C", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "كوبي", "clientPrice": 1150, "tradePrice": 920, "m": 18, "s": 10, "w": 11}, {"part": "MG-HS-204S", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "إسباني", "clientPrice": 1680, "tradePrice": 1390, "m": 7, "s": 3, "w": 5}, {"part": "MG-5-309", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "أصلي", "clientPrice": 3900, "tradePrice": 3250, "m": 4, "s": 2, "w": 3}, {"part": "MG-5-309C", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "كوبي", "clientPrice": 1850, "tradePrice": 1500, "m": 11, "s": 7, "w": 8}, {"part": "MG-5-309S", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "إسباني", "clientPrice": 2550, "tradePrice": 2100, "m": 5, "s": 4, "w": 2}, {"part": "MG-RX5-410", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "أصلي", "clientPrice": 4200, "tradePrice": 3500, "m": 3, "s": 5, "w": 4}, {"part": "MG-RX5-410C", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "كوبي", "clientPrice": 1950, "tradePrice": 1600, "m": 12, "s": 6, "w": 9}];
     let ITEMS = [...DEFAULT_ITEMS];
     let selectedPart = null;
     let currentFilteredList = [];
-    let seededOnce = false;
+    const DB_URL = "https://china-souq-live-default-rtdb.firebaseio.com/pricingCatalog2027.json";
 
     const fbStatus = document.getElementById("fbStatus");
     const toastMsg = document.getElementById("toastMsg");
@@ -341,45 +314,6 @@
       toastMsg.textContent = msg;
       setTimeout(() => { if (toastMsg.textContent === msg) toastMsg.textContent = ""; }, 4500);
     }
-
-    onValue(ref(db, ".info/connected"), (snap) => {
-      const ok = snap.val() === true;
-      fbStatus.classList.toggle("online", ok);
-      fbStatus.textContent = ok ? "متصل بـ Firebase" : "غير متصل بـ Firebase";
-    });
-
-    onValue(pricingRef, async (snap) => {
-      const val = snap.val();
-      if (val && typeof val === "object") {
-        const list = Object.values(val).map((it) => ({
-          part: it.part || it.partNumber || "-",
-          name: it.name || it.itemName || "-",
-          model: it.model || "عام",
-          type: it.type || it.qualityType || "أصلي",
-          clientPrice: Number(it.clientPrice ?? it.price ?? 0) || 0,
-          tradePrice: Number(it.tradePrice ?? 0) || 0,
-          m: Number(it.m ?? it.mokattam2027 ?? 0) || 0,
-          s: Number(it.s ?? it.saqr2027 ?? 0) || 0,
-          w: Number(it.w ?? it.waha2027 ?? 0) || 0
-        }));
-        if (list.length) {
-          ITEMS = list;
-          render();
-          return;
-        }
-      }
-      if (!seededOnce) {
-        seededOnce = true;
-        try {
-          await set(pricingRef, null);
-          for (const it of DEFAULT_ITEMS) await push(pricingRef, it);
-        } catch (err) {
-          showToast("تأكد من صلاحيات الكتابة في Firebase Rules للمسار pricingCatalog2027.", true);
-        }
-      }
-    }, (err) => {
-      showToast("تعذرت القراءة من Firebase — راجع تبويب Rules.", true);
-    });
 
     function normalizeText(s) {
       return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
@@ -414,7 +348,7 @@
       thTrade.style.display = mode === "client" ? "none" : "";
 
       const list = ITEMS
-        .map((it) => ({ ...it, total: it.m + it.s + it.w, score: similarityScore(it, q) }))
+        .map((it) => ({ ...it, total: Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0), score: similarityScore(it, q) }))
         .filter((it) => (t === "all" || it.type === t) && (!q || it.score > 0));
 
       list.sort((a, b) => {
@@ -440,7 +374,7 @@
 
       const chosen = ITEMS.find((x) => x.part === selectedPart);
       selectedLabel.textContent = chosen
-        ? `الصف المختار: ${chosen.part} — ${chosen.name} (${chosen.type}) | عميل: ${chosen.clientPrice.toLocaleString("ar-EG")} ج.م | تجاري: ${chosen.tradePrice.toLocaleString("ar-EG")} ج.م`
+        ? `الصف المختار: ${chosen.part} — ${chosen.name} (${chosen.type}) | عميل: ${Number(chosen.clientPrice).toLocaleString("ar-EG")} ج.م | تجاري: ${Number(chosen.tradePrice).toLocaleString("ar-EG")} ج.م`
         : "الصف المختار: اضغط على أي صف لإبراز خط التحديد";
 
       rowsBody.innerHTML = list.map((it) => {
@@ -451,8 +385,8 @@
             <td>${it.name}</td>
             <td><span class="badge">${it.model}</span></td>
             <td>${it.type}</td>
-            <td class="price-client" style="${mode === "trade" ? "display:none" : ""}">${it.clientPrice.toLocaleString("ar-EG")} ج.م</td>
-            <td class="price-trade" style="${mode === "client" ? "display:none" : ""}">${it.tradePrice.toLocaleString("ar-EG")} ج.م</td>
+            <td class="price-client" style="${mode === "trade" ? "display:none" : ""}">${Number(it.clientPrice).toLocaleString("ar-EG")} ج.م</td>
+            <td class="price-trade" style="${mode === "client" ? "display:none" : ""}">${Number(it.tradePrice).toLocaleString("ar-EG")} ج.م</td>
             <td>${it.m}</td>
             <td>${it.s}</td>
             <td>${it.w}</td>
@@ -462,114 +396,118 @@
       }).join("");
     }
 
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    // Render immediately (never stuck on loading)
+    render();
+
+    async function loadFromFirebase() {
+      try {
+        const res = await fetch(DB_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          const arr = Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
+          if (arr.length) {
+            ITEMS = arr.map((it) => ({
+              part: it.part || "-",
+              name: it.name || "-",
+              model: it.model || "عام",
+              type: it.type || "أصلي",
+              clientPrice: Number(it.clientPrice ?? 0) || 0,
+              tradePrice: Number(it.tradePrice ?? 0) || 0,
+              m: Number(it.m ?? 0) || 0,
+              s: Number(it.s ?? 0) || 0,
+              w: Number(it.w ?? 0) || 0
+            }));
+            render();
+          }
+        }
+        fbStatus.className = "status-pill online";
+        fbStatus.textContent = "متصل بـ Firebase";
+      } catch (err) {
+        fbStatus.className = "status-pill warn";
+        fbStatus.textContent = "وضع محلي (راجع Rules)";
+      }
     }
 
-    // Native Excel (.XLSX) download using SheetJS
-    document.getElementById("downloadXlsxBtn").addEventListener("click", () => {
-      const data = currentFilteredList.length ? currentFilteredList : ITEMS;
-      if (typeof XLSX === "undefined") {
-        showToast("تعذر تحميل مكتبة الإكسيل — سيتم تحميل CSV بدلاً منه.", true);
-        document.getElementById("downloadCsvBtn").click();
-        return;
+    async function syncToFirebase() {
+      try {
+        const payload = {};
+        ITEMS.forEach((it, idx) => { payload["item_" + idx] = it; });
+        const res = await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        fbStatus.className = "status-pill online";
+        fbStatus.textContent = "متصل بـ Firebase";
+        showToast("تمت مزامنة الأصناف مع Firebase بنجاح.");
+      } catch (err) {
+        fbStatus.className = "status-pill warn";
+        fbStatus.textContent = "وضع محلي (راجع Rules)";
+        showToast("تعذرت الكتابة في Firebase — تحقق من Rules أو الشبكة.", true);
       }
-      const sheetRows = data.map((it) => ({
-        "البارت نمبر": it.part,
-        "اسم الصنف": it.name,
-        "الموديل": it.model,
-        "النوع": it.type,
-        "سعر العميل": Number(it.clientPrice || 0),
-        "سعر تجاري": Number(it.tradePrice || 0),
-        "المقطم 2027": Number(it.m || 0),
-        "صقر 2027": Number(it.s || 0),
-        "الواحة 2027": Number(it.w || 0),
-        "الإجمالي": Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0)
-      }));
-      const ws = XLSX.utils.json_to_sheet(sheetRows);
-      const wb = XLSX.utils.book_new();
-      wb.Workbook = { Views: [{ RTL: true }] };
-      XLSX.utils.book_append_sheet(wb, ws, "التسعير 2027");
-      XLSX.writeFile(wb, "CHINA_SOUQ_Pricing_2027.xlsx");
-      showToast("تم تنزيل ملف Excel أصلي (.XLSX) بنجاح.");
-    });
+    }
 
+    document.getElementById("syncFirebaseBtn").addEventListener("click", syncToFirebase);
+
+    // Reliable CSV download with fallback
     document.getElementById("downloadCsvBtn").addEventListener("click", () => {
       const data = currentFilteredList.length ? currentFilteredList : ITEMS;
-      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "المقطم 2027", "صقر 2027", "الواحة 2027"];
-      const lines = [header, ...data.map((it) => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.m, it.s, it.w])];
-      const csv = "﻿" + lines.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
-");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      triggerDownload(blob, "CHINA_SOUQ_Pricing_2027.csv");
-      showToast("تم تنزيل ملف CSV بنجاح.");
+      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "المقطم 2027", "صقر 2027", "الواحة 2027", "الإجمالي"];
+      const lines = [
+        header,
+        ...data.map((it) => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.m, it.s, it.w, Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0)])
+      ];
+      const csvText = "\uFEFF" + lines.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+
+      try {
+        const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "CHINA_SOUQ_Pricing_2027.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("تم تنزيل ملف CSV بنجاح.");
+      } catch (e) {
+        const dataUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csvText);
+        window.open(dataUri, "_blank");
+        showToast("تم فتح CSV للتحميل المباشر.");
+      }
     });
 
-    // Import Excel (.xlsx/.xls) or CSV straight into Firebase
-    document.getElementById("uploadFileInput").addEventListener("change", async (e) => {
+    document.getElementById("uploadCsvInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      let parsed = [];
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-
-      if ((ext === "xlsx" || ext === "xls") && typeof XLSX !== "undefined") {
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-        parsed = jsonRows.map((r) => ({
-          part: String(r["البارت نمبر"] ?? r["part"] ?? "").trim(),
-          name: String(r["اسم الصنف"] ?? r["name"] ?? "").trim(),
-          model: String(r["الموديل"] ?? r["model"] ?? "عام").trim(),
-          type: String(r["النوع"] ?? r["type"] ?? "أصلي").trim(),
-          clientPrice: Number(r["سعر العميل"] ?? r["clientPrice"] ?? 0) || 0,
-          tradePrice: Number(r["سعر تجاري"] ?? r["tradePrice"] ?? 0) || 0,
-          m: Number(r["المقطم 2027"] ?? r["m"] ?? 0) || 0,
-          s: Number(r["صقر 2027"] ?? r["s"] ?? 0) || 0,
-          w: Number(r["الواحة 2027"] ?? r["w"] ?? 0) || 0
-        })).filter((it) => it.part && it.name);
-      } else {
-        const text = await file.text();
-        const lines = text.split(/?
-/).map((l) => l.trim()).filter(Boolean);
-        for (const line of lines) {
-          const delim = line.includes("	") ? "	" : ",";
-          const c = line.split(delim).map((x) => x.replace(/^"|"$/g, "").trim());
-          if (!c[0] || !c[1] || (c[0] === "البارت نمبر" && c[1] === "اسم الصنف")) continue;
-          parsed.push({
-            part: c[0],
-            name: c[1],
-            model: c[2] || "عام",
-            type: c[3] || "أصلي",
-            clientPrice: Number(String(c[4] || 0).replace(/[^0-9.]/g, "")) || 0,
-            tradePrice: Number(String(c[5] || 0).replace(/[^0-9.]/g, "")) || 0,
-            m: Number(c[6] || 0) || 0,
-            s: Number(c[7] || 0) || 0,
-            w: Number(c[8] || 0) || 0
-          });
-        }
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const delim = line.includes("\t") ? "\t" : ",";
+        const c = line.split(delim).map((x) => x.replace(/^"|"$/g, "").trim());
+        if (!c[0] || !c[1] || (c[0] === "البارت نمبر" && c[1] === "اسم الصنف")) continue;
+        parsed.push({
+          part: c[0],
+          name: c[1],
+          model: c[2] || "عام",
+          type: c[3] || "أصلي",
+          clientPrice: Number(String(c[4] || 0).replace(/[^0-9.]/g, "")) || 0,
+          tradePrice: Number(String(c[5] || 0).replace(/[^0-9.]/g, "")) || 0,
+          m: Number(c[6] || 0) || 0,
+          s: Number(c[7] || 0) || 0,
+          w: Number(c[8] || 0) || 0
+        });
       }
-
       if (parsed.length) {
         ITEMS = parsed;
         selectedPart = null;
         render();
-        try {
-          await set(pricingRef, null);
-          for (const it of parsed) await push(pricingRef, it);
-          showToast(`تم رفع ${parsed.length} صنف ومزامنتها لحظياً مع Firebase.`);
-        } catch {
-          showToast("تم التحديث في الشاشة؛ لكن الكتابة في Firebase مرفوضة (راجع Rules).", true);
-        }
+        await syncToFirebase();
       } else {
-        showToast("لم يتم العثور على صفوف صالحة داخل الملف.", true);
+        showToast("لم يتم العثور على صفوف صالحة في ملف CSV.", true);
       }
       e.target.value = "";
     });
@@ -591,7 +529,7 @@
     priceViewMode.addEventListener("change", render);
     sortSelect.addEventListener("change", render);
 
-    render();
+    loadFromFirebase();
   </script>
 </body>
 </html>
