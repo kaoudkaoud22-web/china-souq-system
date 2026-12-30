@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHINA SOUQ — التسعير والبحث الذكي 2027</title>
+  <title>CHINA SOUQ — التسعير والبحث الذكي 2027 (المخزن الرئيسي)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
       --accent: #e11d48;
       --ok: #34d399;
       --trade: #fbbf24;
+      --main-wh: #60a5fa;
       --row-selected-bg: #262e3d;
       --row-selected-line: #38bdf8;
     }
@@ -35,7 +36,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap { max-width: 1440px; margin: 0 auto; }
+    .wrap { max-width: 1520px; margin: 0 auto; }
 
     .topbar {
       background: var(--bg-surface);
@@ -182,6 +183,7 @@
 
     .price-client { color: var(--ok); font-weight: 800; }
     .price-trade { color: var(--trade); font-weight: 800; }
+    .main-stock { color: var(--main-wh); font-weight: 800; }
 
     .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -215,7 +217,7 @@
     <header class="topbar">
       <div>
         <div class="title">CHINA SOUQ — تسعير الأصناف والموديلات المتقاربة (2027)</div>
-        <div class="subtitle">يعمل فوراً حتى لو Firebase بطيء • تصدير CSV مضمون • خط تمييز (hideline) على الصف المختار</div>
+        <div class="subtitle">يشمل المخزن الرئيسي 2027 + الفروع • ربط Firebase • تصدير CSV • خط تمييز (hideline)</div>
       </div>
       <div class="actions-row">
         <span id="fbStatus" class="status-pill warn">وضع محلي / جاري الربط...</span>
@@ -278,6 +280,7 @@
             <th>النوع</th>
             <th id="thClient">سعر العميل</th>
             <th id="thTrade">سعر تجاري</th>
+            <th>الرئيسي 2027</th>
             <th>المقطم 2027</th>
             <th>صقر 2027</th>
             <th>الواحة 2027</th>
@@ -291,7 +294,7 @@
   </div>
 
   <script>
-    const DEFAULT_ITEMS = [{"part": "MG-ZS-101", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "أصلي", "clientPrice": 650, "tradePrice": 540, "m": 14, "s": 8, "w": 10}, {"part": "MG-ZS-101C", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "كوبي", "clientPrice": 320, "tradePrice": 250, "m": 25, "s": 12, "w": 18}, {"part": "MG-ZS-101S", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "إسباني", "clientPrice": 470, "tradePrice": 390, "m": 9, "s": 5, "w": 6}, {"part": "MG-HS-204", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "أصلي", "clientPrice": 2450, "tradePrice": 2050, "m": 6, "s": 4, "w": 7}, {"part": "MG-HS-204C", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "كوبي", "clientPrice": 1150, "tradePrice": 920, "m": 18, "s": 10, "w": 11}, {"part": "MG-HS-204S", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "إسباني", "clientPrice": 1680, "tradePrice": 1390, "m": 7, "s": 3, "w": 5}, {"part": "MG-5-309", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "أصلي", "clientPrice": 3900, "tradePrice": 3250, "m": 4, "s": 2, "w": 3}, {"part": "MG-5-309C", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "كوبي", "clientPrice": 1850, "tradePrice": 1500, "m": 11, "s": 7, "w": 8}, {"part": "MG-5-309S", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "إسباني", "clientPrice": 2550, "tradePrice": 2100, "m": 5, "s": 4, "w": 2}, {"part": "MG-RX5-410", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "أصلي", "clientPrice": 4200, "tradePrice": 3500, "m": 3, "s": 5, "w": 4}, {"part": "MG-RX5-410C", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "كوبي", "clientPrice": 1950, "tradePrice": 1600, "m": 12, "s": 6, "w": 9}];
+    const DEFAULT_ITEMS = [{"part": "MG-ZS-101", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "أصلي", "clientPrice": 650, "tradePrice": 540, "main": 20, "m": 14, "s": 8, "w": 10}, {"part": "MG-ZS-101C", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "كوبي", "clientPrice": 320, "tradePrice": 250, "main": 35, "m": 25, "s": 12, "w": 18}, {"part": "MG-ZS-101S", "name": "فلتر زيت محرك", "model": "MG ZS 2024", "type": "إسباني", "clientPrice": 470, "tradePrice": 390, "main": 15, "m": 9, "s": 5, "w": 6}, {"part": "MG-HS-204", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "أصلي", "clientPrice": 2450, "tradePrice": 2050, "main": 10, "m": 6, "s": 4, "w": 7}, {"part": "MG-HS-204C", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "كوبي", "clientPrice": 1150, "tradePrice": 920, "main": 24, "m": 18, "s": 10, "w": 11}, {"part": "MG-HS-204S", "name": "تيل فرامل أمامي", "model": "MG HS 2025", "type": "إسباني", "clientPrice": 1680, "tradePrice": 1390, "main": 12, "m": 7, "s": 3, "w": 5}, {"part": "MG-5-309", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "أصلي", "clientPrice": 3900, "tradePrice": 3250, "main": 8, "m": 4, "s": 2, "w": 3}, {"part": "MG-5-309C", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "كوبي", "clientPrice": 1850, "tradePrice": 1500, "main": 16, "m": 11, "s": 7, "w": 8}, {"part": "MG-5-309S", "name": "مقص أمامي يمين", "model": "MG 5 2024", "type": "إسباني", "clientPrice": 2550, "tradePrice": 2100, "main": 9, "m": 5, "s": 4, "w": 2}, {"part": "MG-RX5-410", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "أصلي", "clientPrice": 4200, "tradePrice": 3500, "main": 7, "m": 3, "s": 5, "w": 4}, {"part": "MG-RX5-410C", "name": "طرمبة مياه", "model": "MG RX5 2025", "type": "كوبي", "clientPrice": 1950, "tradePrice": 1600, "main": 18, "m": 12, "s": 6, "w": 9}];
     let ITEMS = [...DEFAULT_ITEMS];
     let selectedPart = null;
     let currentFilteredList = [];
@@ -338,6 +341,10 @@
       return score;
     }
 
+    function calcTotal(it) {
+      return Number(it.main || 0) + Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0);
+    }
+
     function render() {
       const q = searchInput.value.trim();
       const t = typeFilter.value;
@@ -348,7 +355,7 @@
       thTrade.style.display = mode === "client" ? "none" : "";
 
       const list = ITEMS
-        .map((it) => ({ ...it, total: Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0), score: similarityScore(it, q) }))
+        .map((it) => ({ ...it, total: calcTotal(it), score: similarityScore(it, q) }))
         .filter((it) => (t === "all" || it.type === t) && (!q || it.score > 0));
 
       list.sort((a, b) => {
@@ -374,7 +381,7 @@
 
       const chosen = ITEMS.find((x) => x.part === selectedPart);
       selectedLabel.textContent = chosen
-        ? `الصف المختار: ${chosen.part} — ${chosen.name} (${chosen.type}) | عميل: ${Number(chosen.clientPrice).toLocaleString("ar-EG")} ج.م | تجاري: ${Number(chosen.tradePrice).toLocaleString("ar-EG")} ج.م`
+        ? `الصف المختار: ${chosen.part} — ${chosen.name} (${chosen.type}) | عميل: ${Number(chosen.clientPrice).toLocaleString("ar-EG")} ج.م | تجاري: ${Number(chosen.tradePrice).toLocaleString("ar-EG")} ج.م | الرئيسي: ${chosen.main}`
         : "الصف المختار: اضغط على أي صف لإبراز خط التحديد";
 
       rowsBody.innerHTML = list.map((it) => {
@@ -387,6 +394,7 @@
             <td>${it.type}</td>
             <td class="price-client" style="${mode === "trade" ? "display:none" : ""}">${Number(it.clientPrice).toLocaleString("ar-EG")} ج.م</td>
             <td class="price-trade" style="${mode === "client" ? "display:none" : ""}">${Number(it.tradePrice).toLocaleString("ar-EG")} ج.م</td>
+            <td class="main-stock">${it.main}</td>
             <td>${it.m}</td>
             <td>${it.s}</td>
             <td>${it.w}</td>
@@ -396,7 +404,6 @@
       }).join("");
     }
 
-    // Render immediately (never stuck on loading)
     render();
 
     async function loadFromFirebase() {
@@ -414,6 +421,7 @@
               type: it.type || "أصلي",
               clientPrice: Number(it.clientPrice ?? 0) || 0,
               tradePrice: Number(it.tradePrice ?? 0) || 0,
+              main: Number(it.main ?? it.mainWarehouse2027 ?? 0) || 0,
               m: Number(it.m ?? 0) || 0,
               s: Number(it.s ?? 0) || 0,
               w: Number(it.w ?? 0) || 0
@@ -441,7 +449,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         fbStatus.className = "status-pill online";
         fbStatus.textContent = "متصل بـ Firebase";
-        showToast("تمت مزامنة الأصناف مع Firebase بنجاح.");
+        showToast("تمت مزامنة المخزن الرئيسي والفروع مع Firebase.");
       } catch (err) {
         fbStatus.className = "status-pill warn";
         fbStatus.textContent = "وضع محلي (راجع Rules)";
@@ -451,13 +459,12 @@
 
     document.getElementById("syncFirebaseBtn").addEventListener("click", syncToFirebase);
 
-    // Reliable CSV download with fallback
     document.getElementById("downloadCsvBtn").addEventListener("click", () => {
       const data = currentFilteredList.length ? currentFilteredList : ITEMS;
-      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "المقطم 2027", "صقر 2027", "الواحة 2027", "الإجمالي"];
+      const header = ["البارت نمبر", "اسم الصنف", "الموديل", "النوع", "سعر العميل", "سعر تجاري", "الرئيسي 2027", "المقطم 2027", "صقر 2027", "الواحة 2027", "الإجمالي"];
       const lines = [
         header,
-        ...data.map((it) => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.m, it.s, it.w, Number(it.m || 0) + Number(it.s || 0) + Number(it.w || 0)])
+        ...data.map((it) => [it.part, it.name, it.model, it.type, it.clientPrice, it.tradePrice, it.main, it.m, it.s, it.w, calcTotal(it)])
       ];
       const csvText = "\uFEFF" + lines.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
 
@@ -466,12 +473,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "CHINA_SOUQ_Pricing_2027.csv";
+        a.download = "CHINA_SOUQ_Pricing_2027_Main.csv";
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast("تم تنزيل ملف CSV بنجاح.");
+        showToast("تم تنزيل ملف CSV بالمخزن الرئيسي بنجاح.");
       } catch (e) {
         const dataUri = "data:text/csv;charset=utf-8," + encodeURIComponent(csvText);
         window.open(dataUri, "_blank");
@@ -496,9 +503,10 @@
           type: c[3] || "أصلي",
           clientPrice: Number(String(c[4] || 0).replace(/[^0-9.]/g, "")) || 0,
           tradePrice: Number(String(c[5] || 0).replace(/[^0-9.]/g, "")) || 0,
-          m: Number(c[6] || 0) || 0,
-          s: Number(c[7] || 0) || 0,
-          w: Number(c[8] || 0) || 0
+          main: Number(c[6] || 0) || 0,
+          m: Number(c[7] || 0) || 0,
+          s: Number(c[8] || 0) || 0,
+          w: Number(c[9] || 0) || 0
         });
       }
       if (parsed.length) {
